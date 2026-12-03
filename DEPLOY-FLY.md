@@ -42,20 +42,24 @@ machine because the database is a single file.
 
 ## 3. Secrets
 
-Secrets are set from your own terminal and never typed into a chat. This reads each value without
-showing it on screen:
+Secrets are set from your own terminal and never typed into a chat. Each command asks for the value
+with hidden input. (Values are passed as arguments, not piped: Windows PowerShell can add an invisible
+byte-order mark to piped text, which Fly rejects as `"﻿NAME" is not a valid secret name`.)
 
 ```powershell
-foreach ($n in "STRIPE_API_KEY","DASHBOARD_PASSWORD") { $v = Read-Host "$n" -AsSecureString; "$n=$([Net.NetworkCredential]::new('', $v).Password)" | fly secrets import -a dd-yourname --stage }
+foreach ($n in "STRIPE_API_KEY","DASHBOARD_PASSWORD") { $v = Read-Host "$n" -AsSecureString; $p = [Net.NetworkCredential]::new('', $v).Password; fly secrets set "$n=$p" -a dd-yourname --stage; Remove-Variable v, p }
 ```
 
 ```powershell
-"SECRET_KEY=$(python -c 'import secrets;print(secrets.token_hex(32))')" | fly secrets import -a dd-yourname --stage
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); fly secrets set "SECRET_KEY=$(-join ($b | % { $_.ToString('x2') }))" -a dd-yourname --stage; Remove-Variable b
 ```
 
 ```powershell
 fly secrets set MERCHANT_NAME="Your Shop" -a dd-yourname --stage
 ```
+
+At the hidden prompt, paste with right-click or Ctrl+V and press Enter. If you ever paste a key at the
+normal `PS>` prompt by mistake, it is saved in PowerShell's history: roll the key in Stripe.
 
 | Name | Value |
 |---|---|
@@ -94,7 +98,7 @@ banner must be showing.
    `charge.dispute.funds_reinstated`.
 2. Copy its signing secret in the same hidden way:
    ```powershell
-   $v = Read-Host "STRIPE_WEBHOOK_SECRET" -AsSecureString; "STRIPE_WEBHOOK_SECRET=$([Net.NetworkCredential]::new('', $v).Password)" | fly secrets import -a dd-yourname
+   $v = Read-Host "STRIPE_WEBHOOK_SECRET" -AsSecureString; $p = [Net.NetworkCredential]::new('', $v).Password; fly secrets set "STRIPE_WEBHOOK_SECRET=$p" -a dd-yourname; Remove-Variable v, p
    ```
    The app restarts with it.
 3. Create a test dispute (locally: `python scripts/make_test_disputes.py`). Its audit log on the
@@ -108,7 +112,7 @@ make a Slack or Discord incoming webhook (Slack: api.slack.com/messaging/webhook
 Edit > Integrations > Webhooks), then set it the hidden way:
 
 ```powershell
-$v = Read-Host "ALERT_WEBHOOK_URL" -AsSecureString; "ALERT_WEBHOOK_URL=$([Net.NetworkCredential]::new('', $v).Password)" | fly secrets import -a dd-yourname
+$v = Read-Host "ALERT_WEBHOOK_URL" -AsSecureString; $p = [Net.NetworkCredential]::new('', $v).Password; fly secrets set "ALERT_WEBHOOK_URL=$p" -a dd-yourname; Remove-Variable v, p
 ```
 
 Alerts contain the dispute id, amount, reason and deadline, never the customer's name or email.
