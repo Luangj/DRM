@@ -108,3 +108,15 @@ def test_azure_defaults_put_data_outside_the_app_and_avoid_wal(tmp_path):
     r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env={**e, "DB_JOURNAL_MODE": "bogus"},
                        capture_output=True, text=True, timeout=60)
     assert r.returncode != 0 and "DB_JOURNAL_MODE" in r.stderr
+
+
+def test_check_config_fails_on_fly_without_a_volume(tmp_path):
+    e = {k: v for k, v in os.environ.items() if k not in CLEAR}
+    e.update({k: "" for k in CLEAR}, DATA_DIR=str(tmp_path), FLY_APP_NAME="dd-test")
+    r = subprocess.run([sys.executable, "scripts/check_config.py"], cwd=ROOT, env=e,
+                       capture_output=True, text=True, timeout=60)
+    assert r.returncode == 1 and "No Fly volume mounted" in r.stdout
+    e.pop("FLY_APP_NAME")
+    r = subprocess.run([sys.executable, "scripts/check_config.py"], cwd=ROOT, env=e,
+                       capture_output=True, text=True, timeout=60)
+    assert "Fly volume" not in r.stdout

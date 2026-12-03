@@ -48,6 +48,12 @@ try:
         report("FAIL", "On Azure, DATA_DIR must be under /home (everything else is wiped on restart/deploy).")
     if db.ON_AZURE and str(db.DATA_DIR).startswith("/home/site/wwwroot"):
         report("FAIL", "DATA_DIR is inside the app folder, which every deploy replaces.")
+    if os.environ.get("FLY_APP_NAME"):
+        if os.path.ismount(db.DATA_DIR):
+            report("PASS", f"Fly volume mounted at {db.DATA_DIR}.")
+        else:
+            report("FAIL", f"No Fly volume mounted at {db.DATA_DIR}: all data is lost on the next deploy. "
+                           "Create one (fly volumes create dd_data) and check [mounts] in fly.toml.")
 except Exception as e:  # noqa: BLE001
     report("FAIL", f"Storage problem: {e}")
 

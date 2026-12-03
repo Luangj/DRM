@@ -1,0 +1,133 @@
+# Deploying to Fly.io (free plan, test mode first)
+
+The app runs as one small always-on machine built from this repo's Dockerfile. Data (database, PDFs,
+backups) lives on a 1 GB Fly volume mounted at `/data`, which survives restarts and deploys.
+
+**Cost:** Fly's Free plan gives $5 of usage a month. One always-on `shared-cpu-1x` machine with 256 MB
+fits in it (the app peaked at 66 MB under load). The volume is $0.15 per GB-month, so 1 GB stays well
+inside the allowance. Fly may ask for a card to stop abuse; check **Billing** after the first week to
+confirm you are at $0.
+
+Commands below are for PowerShell. Replace `dd-yourname` with your app name everywhere.
+
+## 1. Install and sign in
+
+```powershell
+iwr https://fly.io/install.ps1 -useb | iex
+```
+
+Open a new terminal, then:
+
+```powershell
+fly auth signup
+```
+
+(or `fly auth login` if you already have an account). Choose the **Free** plan.
+
+## 2. Create the app and its volume
+
+In the project folder:
+
+```powershell
+fly apps create dd-yourname
+```
+
+```powershell
+fly volumes create dd_data --size 1 --region lhr -a dd-yourname
+```
+
+Use the same region as `primary_region` in `fly.toml` (London, `lhr`, by default; change both if you
+want another). Answer **yes** to the warning about a single volume: the app is meant to run on one
+machine because the database is a single file.
+
+## 3. Secrets
+
+Secrets are set from your own terminal and never typed into a chat. This reads each value without
+showing it on screen:
+
+```powershell
+foreach ($n in "STRIPE_API_KEY","DASHBOARD_PASSWORD") { $v = Read-Host "$n" -AsSecureString; "$n=$([Net.NetworkCredential]::new('', $v).Password)" | fly secrets import -a dd-yourname --stage }
+```
+
+```powershell
+"SECRET_KEY=$(python -c 'import secrets;print(secrets.token_hex(32))')" | fly secrets import -a dd-yourname --stage
+```
+
+```powershell
+fly secrets set MERCHANT_NAME="Your Shop" -a dd-yourname --stage
+```
+
+| Name | Value |
+|---|---|
+| `STRIPE_API_KEY` | your **test** key (`rk_test_...`). Never a live key at this stage. |
+| `DASHBOARD_PASSWORD` | 12+ characters from a password manager, **not** the one in your local `.env` |
+| `SECRET_KEY` | the random value the second command makes |
+| `MERCHANT_NAME` | shown on the dashboard and PDFs |
+
+Do **not** set `DATA_DIR`, `COOKIE_SECURE` or `DB_JOURNAL_MODE`: the defaults are right for Fly.
+
+## 4. First deploy
+
+```powershell
+fly deploy --ha=false -a dd-yourname
+```
+
+`--ha=false` keeps it to one machine. Never scale above one (`fly scale count 1` if in doubt).
+
+## 5. Check it
+
+```powershell
+fly logs -a dd-yourname
+```
+
+After each start you'll see the pre-flight check (`[PASS]` / `[FAIL]` lines, including
+`Fly volume mounted at /data`) and `Dispute Desk starting: mode=test ...`. Fix any `[FAIL]`.
+
+Open `https://dd-yourname.fly.dev`, sign in and open a test dispute. The orange "STRIPE TEST MODE"
+banner must be showing.
+
+## 6. Stripe webhook
+
+1. Stripe Dashboard (test mode) > Developers > Webhooks > Add endpoint:
+   `https://dd-yourname.fly.dev/webhooks/stripe`, events `charge.dispute.created`,
+   `charge.dispute.updated`, `charge.dispute.closed`, `charge.dispute.funds_withdrawn`,
+   `charge.dispute.funds_reinstated`.
+2. Copy its signing secret in the same hidden way:
+   ```powershell
+   $v = Read-Host "STRIPE_WEBHOOK_SECRET" -AsSecureString; "STRIPE_WEBHOOK_SECRET=$([Net.NetworkCredential]::new('', $v).Password)" | fly secrets import -a dd-yourname
+   ```
+   The app restarts with it.
+3. Create a test dispute (locally: `python scripts/make_test_disputes.py`). Its audit log on the
+   deployed site should show `webhook · drafted` without you opening it first.
+
+## 7. Deploy from GitHub (optional)
+
+1. Make a deploy token: `fly tokens create deploy -a dd-yourname`.
+2. On GitHub, open the repo, then Settings > Secrets and variables > Actions:
+   - Secret `FLY_API_TOKEN`: the token from step 1
+   - Variable `FLY_APP_NAME`: `dd-yourname`
+3. Every push to `main` now runs the tests, deploys, then checks `/healthz` and that `/` redirects to
+   the login page (workflow **deploy-fly**).
+
+If you only use Fly, leave the Azure variables unset; the Azure workflow then only runs the tests.
+
+## Day to day
+
+- **Updates**: push to `main` (with step 7), or run `fly deploy --ha=false -a dd-yourname`.
+- **Roll back**: `fly releases -a dd-yourname`, then `fly deploy --image <older image> -a dd-yourname`,
+  or revert the commit and push.
+- **Backups**: a consistent copy of the database is written daily to `/data/backups` (newest 14 kept).
+  Fly also snapshots the volume daily. To download the newest backup:
+  ```powershell
+  fly ssh sftp get /data/backups/<file>.db -a dd-yourname
+  ```
+  (`fly ssh console -a dd-yourname -C "ls /data/backups"` lists them). They contain customer data, so
+  keep them somewhere private.
+- **Costs**: Billing in the Fly dashboard. One machine plus a 1 GB volume should stay inside the free
+  allowance.
+
+## Before live mode
+
+Privacy policy, a data processing agreement with each merchant, and at least one real dispute run in
+draft-only mode. Then set the live key as `STRIPE_API_KEY` and add `ALLOW_LIVE_MODE=1` (both with the
+hidden-input command above); the banner turns red.

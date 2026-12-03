@@ -27,6 +27,11 @@ jobs:
           docker run -d --name dd -p 8000:8000 dispute-desk
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/healthz && exit 0; sleep 1; done
           docker logs dd; exit 1
+      - name: Runs as a non-root user and can write to a root-owned volume (Fly mounts them as root)
+        run: |
+          mkdir vol && sudo chown root:root vol && sudo chmod 755 vol
+          out=$(docker run --rm -v "$PWD/vol:/data" dispute-desk sh -c 'touch /data/probe && id -u')
+          echo "uid=$out"; test "$out" = 10001
       - name: Container refuses a live key without ALLOW_LIVE_MODE
         run: |
           ! docker run --rm -e STRIPE_API_KEY=sk_live_fake -e DASHBOARD_PASSWORD=xxxxxxxxxxxxxxxx \

@@ -1,0 +1,44 @@
+name: deploy-fly
+# Deploys to Fly.io after the tests pass. Does nothing until the repo has:
+#   secret   FLY_API_TOKEN   (fly tokens create deploy -a <app>)
+#   variable FLY_APP_NAME    (the name used with fly apps create)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+concurrency: deploy-fly   # never two deploys at once
+
+jobs:
+  test:
+    if: vars.FLY_APP_NAME != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }   # same as the Docker image
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: pip-audit -r requirements.txt
+      - run: bandit -q -r app -ll
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Deploy (one machine; the database is a single file)
+        run: flyctl deploy --remote-only --ha=false -a "${{ vars.FLY_APP_NAME }}"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - name: Smoke test the live site
+        run: |
+          url="https://${{ vars.FLY_APP_NAME }}.fly.dev"
+          for i in $(seq 1 20); do
+            body=$(curl -fsS "$url/healthz") && echo "$body" && break
+            sleep 10
+          done
+          echo "$body" | grep -q '"ok":true'
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$url/")
+          echo "/ -> $code"; test "$code" = 303   # must redirect to login, never show data
