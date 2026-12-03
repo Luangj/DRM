@@ -31,4 +31,6 @@
 {% if mode == "demo" %}<div class="banner demo">DEMO MODE: made-up data, nothing reaches Stripe.</div>
 {% elif mode == "test" %}<div class="banner test">STRIPE TEST MODE: no real money or banks involved.</div>
 {% elif mode == "live" %}<div class="banner live">LIVE MODE: actions reach real banks.</div>{% endif %}
-<main>{% block body %}{% endblock %}</main></body></html>
+<main>{% block body %}{% endblock %}</main>
+{% if site_url %}<footer style="max-width:980px;margin:0 auto 32px;padding:0 16px"><small><a href="{{ site_url }}/terms.html">Terms</a> · <a href="{{ site_url }}/privacy.html">Privacy</a> · <a href="{{ site_url }}/dpa.html">Data processing agreement</a></small></footer>{% endif %}
+</body></html>

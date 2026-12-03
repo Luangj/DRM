@@ -67,6 +67,8 @@ stripe = RealStripe(API_KEY) if MODE != "demo" else MockStripe()
 activity_source = activity.from_env()
 
 BACKUP_HOURS = float(os.environ.get("BACKUP_INTERVAL_HOURS") or 24)
+RETENTION_DAYS = int(os.environ.get("RETENTION_DAYS") or 180)  # evidence files kept this long after closing
+SITE_URL = (os.environ.get("SITE_URL") or "").rstrip("/")      # public site with Terms and Privacy pages
 ALERT_DAYS = float(os.environ.get("DEADLINE_ALERT_DAYS") or 3)   # 0 turns the deadline alarm off
 ALERT_CHECK_HOURS = 6
 ALERT_URL = os.environ.get("ALERT_WEBHOOK_URL") or ""
@@ -79,8 +81,30 @@ def _backup_loop(stop: threading.Event) -> None:
         try:
             log.info("backup written: %s", db.backup().name)
             db.prune_login_noise()
+            purge_old_evidence()
         except Exception:
             log.exception("backup failed")
+
+
+def purge_old_evidence(now: float | None = None) -> list[str]:
+    """Delete the generated PDFs and receipt copies of disputes closed more than RETENTION_DAYS ago.
+    Stripe keeps its own copy of whatever was submitted; this app only needs files while a case is open.
+    The audit log and outcome rows stay (they hold no customer documents) so Results keep working."""
+    import shutil
+    if RETENTION_DAYS <= 0:
+        return []
+    cutoff = (now or time.time()) - RETENTION_DAYS * 86400
+    gone = []
+    for dispute_id, row in db.outcomes().items():
+        folder = (OUT / dispute_id).resolve()
+        if (row["status"] not in OPEN and (row["updated_ts"] or 0) < cutoff
+                and folder.parent == OUT.resolve() and folder.is_dir()):
+            shutil.rmtree(folder, ignore_errors=True)
+            invalidate(dispute_id)
+            gone.append(dispute_id)
+    if gone:
+        log.info("retention: deleted evidence files of %d closed dispute(s)", len(gone))
+    return gone
 
 
 # ---------- deadline alarm ---------------------------------------------------
@@ -158,6 +182,7 @@ async def lifespan(_app):
              ALERT_DAYS or "off", bool(ALERT_URL), guard.CLIENT_IP_HEADER or "peer")
     db.ping()  # fail fast if the data folder is not writable
     db.prune_login_noise()
+    purge_old_evidence()
     stop = threading.Event()
     if BACKUP_HOURS > 0:
         threading.Thread(target=_backup_loop, args=(stop,), daemon=True, name="backups").start()
@@ -253,16 +278,26 @@ async def csrf_ok(request: Request) -> None:
         raise HTTPException(403, "This form expired. Go back, reload the page and try again.")
 
 
+def _pw_tag() -> str:
+    """Changes whenever DASHBOARD_PASSWORD or SECRET_KEY changes, which signs everyone out."""
+    return hmac.new(SECRET_KEY.encode() or b"-", PASSWORD.encode(), "sha256").hexdigest()[:20]
+
+
+def _signed_in(request: Request) -> bool:
+    s = request.session
+    return bool(s.get("ok")) and hmac.compare_digest(str(s.get("pw", "")), _pw_tag())
+
+
 def ctx(request: Request, **kw) -> dict:
     has_session = "session" in request.scope  # not available inside the outermost crash handler
     return {"merchant": MERCHANT, "mode": MODE, "csrf": csrf_token(request) if has_session else "",
-            "signed_in": has_session and bool(request.session.get("ok")), **kw}
+            "signed_in": has_session and _signed_in(request), "site_url": SITE_URL, **kw}
 
 
 def user(request: Request) -> str:
     if not LOGIN_REQUIRED:
         return "demo"
-    if request.session.get("ok"):
+    if _signed_in(request):
         return "admin"
     raise NeedLogin()
 
@@ -317,6 +352,7 @@ def login(request: Request, password: str = Form("")):
     if PASSWORD and hmac.compare_digest(password.encode(), PASSWORD.encode()):
         request.session.clear()  # new session on login (no fixation)
         request.session["ok"] = True
+        request.session["pw"] = _pw_tag()
         db.log("-", "admin", "login", ip)
         return RedirectResponse("/", status_code=303)
     _fail(ip)

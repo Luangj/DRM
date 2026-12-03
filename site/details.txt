@@ -1,0 +1,17 @@
+# Fill in the right-hand side of each line, then push to GitHub. The public site is only published
+# once every line has a value. Lines starting with # are ignored.
+#
+# BUSINESS LEGAL NAME: your own full name if you're a sole trader (e.g. "Jane Smith trading as Dispute Desk"),
+#                      or your company name if you set one up (e.g. "Dispute Desk Ltd").
+# BUSINESS ADDRESS:    a postal address for legal notices (a virtual office address is fine).
+# CONTACT EMAIL:       the email clients and customers should write to.
+# EFFECTIVE DATE:      the day the terms start, e.g. 1 January 2027.
+# GOVERNING LAW:       England and Wales (if you're in Scotland or Northern Ireland, use that instead).
+# PRICE:               one sentence shown on the pricing section.
+
+BUSINESS LEGAL NAME =
+BUSINESS ADDRESS =
+CONTACT EMAIL =
+EFFECTIVE DATE =
+GOVERNING LAW = England and Wales
+PRICE = 15% of the money you win back. Nothing if a dispute is lost.

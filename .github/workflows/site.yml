@@ -1,0 +1,37 @@
+name: site
+# Builds the public website (site/) and publishes it on GitHub Pages, but only once every value in
+# site/details.txt is filled in. One-time setup: repo Settings > Pages > Source: "GitHub Actions".
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["site/**", "scripts/build_site.py", ".github/workflows/site.yml"]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: site
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.build.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - id: build
+        run: python scripts/build_site.py
+      - if: steps.build.outputs.ready == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

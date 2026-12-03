@@ -90,13 +90,20 @@ if m.MODE != "demo":
 
 # ---- webhook + merchant data
 wh = os.environ.get("STRIPE_WEBHOOK_SECRET") or ""
-if not wh:
+if not wh and m.MODE == "live":
+    report("FAIL", "STRIPE_WEBHOOK_SECRET is required in live mode: without it outcomes and new disputes are "
+                   "only seen when someone opens the dashboard.")
+elif not wh:
     report("WARN", "STRIPE_WEBHOOK_SECRET not set: new disputes are only drafted when you open them, and "
                    "outcomes only update when you visit Results.")
 elif not wh.startswith("whsec_"):
     report("FAIL", "STRIPE_WEBHOOK_SECRET should start with whsec_ (the endpoint's signing secret).")
 else:
     report("PASS", "Webhook signing secret set.")
+if m.MODE == "live" and not os.environ.get("ALERT_WEBHOOK_URL"):
+    report("WARN", "No ALERT_WEBHOOK_URL: deadline warnings only appear in the logs and on the dashboard.")
+if m.MODE == "live" and not m.SITE_URL:
+    report("WARN", "No SITE_URL: the dashboard won't link to your Terms and Privacy pages.")
 report("PASS" if os.environ.get("ACTIVITY_URL") else "WARN",
        "Merchant activity endpoint configured." if os.environ.get("ACTIVITY_URL") else
        "No ACTIVITY_URL: evidence uses Stripe data plus demo/test activity only.")

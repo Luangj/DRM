@@ -14,6 +14,7 @@ uvicorn app.main:app          # http://localhost:8000
 No `STRIPE_API_KEY` = demo mode with made-up data and no login. Settings are in `.env.example`.
 To deploy: [DEPLOY-FLY.md](DEPLOY-FLY.md) (Fly.io, free plan), [DEPLOY-AZURE.md](DEPLOY-AZURE.md) (Azure App
 Service) or [DEPLOY.md](DEPLOY.md) (any Docker host).
+Releasing to clients: [RELEASE.md](RELEASE.md). Public website and legal pages: `site/`.
 Before trusting a deploy, `python scripts/check_config.py` checks settings, storage and Stripe permissions.
 
 ## Pages

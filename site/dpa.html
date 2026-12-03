@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Processing Agreement | Dispute Desk</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div><a href="index.html">Dispute Desk</a><nav style="display:inline"><a href="index.html#how">How it works</a><a href="index.html#pricing">Pricing</a></nav></div></header>
+<main class="legal">
+<h1>Data Processing Agreement</h1>
+<p class="muted">Effective [[EFFECTIVE DATE]]. Part of the <a href="terms.html">Terms of Service</a> between
+[[BUSINESS LEGAL NAME]] (the "processor") and the client (the "controller"). It meets Article 28 of the UK GDPR.</p>
+
+<h2>1. Details of the processing</h2>
+<table>
+<tr><td><b>Subject and purpose</b></td><td>Drafting, managing and measuring responses to payment disputes on the
+controller's Stripe account.</td></tr>
+<tr><td><b>Duration</b></td><td>While the service is provided, plus up to 30 days for deletion.</td></tr>
+<tr><td><b>People concerned</b></td><td>The controller's customers who are party to a disputed payment.</td></tr>
+<tr><td><b>Types of data</b></td><td>Name, email, billing address, IP addresses, card brand, last four digits and card
+check results, payment history, account and usage records, support contacts, terms accepted. No special category data
+is needed and the controller should not send any.</td></tr>
+</table>
+
+<h2>2. Processor's obligations</h2>
+<ol>
+<li><b>Instructions.</b> The processor processes the data only on the controller's documented instructions (these
+terms and the controller's actions in the dashboard), unless the law requires otherwise, in which case it tells the
+controller first where allowed.</li>
+<li><b>Confidentiality.</b> Everyone who can access the data is bound by confidentiality.</li>
+<li><b>Security.</b> The processor applies the measures in Annex A and keeps them up to date.</li>
+<li><b>Sub-processors.</b> The controller authorises the sub-processors in Annex B. The processor gives at least 30
+days' notice by email before adding or replacing one; the controller may object, and if no solution is found may end
+the service. The processor imposes the same data protection obligations on each sub-processor and remains responsible
+for it.</li>
+<li><b>Requests from individuals.</b> The processor helps the controller respond to requests to exercise data
+protection rights and forwards any request it receives directly.</li>
+<li><b>Breaches.</b> The processor tells the controller without undue delay, and in any case within 48 hours, after
+becoming aware of a personal data breach, with the information the controller needs to meet its own obligations.</li>
+<li><b>Assistance.</b> The processor helps with data protection impact assessments and consultations with the
+regulator where they concern the service.</li>
+<li><b>Deletion.</b> When the service ends, the processor deletes the controller's data (including backups) within 30
+days, or returns a copy first if the controller asks before the end.</li>
+<li><b>Audits.</b> The processor makes available the information needed to show compliance with this agreement and
+allows reasonable audits, on 30 days' notice and no more than once a year unless a breach has occurred.</li>
+<li><b>Transfers.</b> Data is hosted in the UK. Any transfer outside the UK uses a lawful transfer mechanism.</li>
+</ol>
+
+<h2>3. Controller's obligations</h2>
+<p>The controller makes sure it has a lawful basis to share the data, that its privacy notice covers the use of service
+providers for handling disputes, and that it shares only what is needed.</p>
+
+<h2>Annex A: security measures</h2>
+<ul>
+<li>One private instance per client; no client's data is stored with another's.</li>
+<li>HTTPS only (TLS 1.2 or higher) with HSTS; encrypted storage volume.</li>
+<li>Dashboard protected by a strong password, brute-force throttling based on the real client IP, per-IP request
+limits, CSRF protection on every form, secure HttpOnly cookies, and strict browser security headers.</li>
+<li>Stripe access through a restricted key limited to the permissions the service uses; live keys are refused unless
+deliberately enabled.</li>
+<li>Nothing is submitted to Stripe without a person's approval; every action is recorded in an audit log.</li>
+<li>Daily database backups kept 14 days; evidence documents deleted 180 days after a dispute closes.</li>
+<li>Automated tests and dependency vulnerability scans run on every change before it is deployed.</li>
+</ul>
+
+<h2>Annex B: sub-processors</h2>
+<table>
+<tr><th>Sub-processor</th><th>Purpose</th><th>Location</th></tr>
+<tr><td>Fly.io, Inc.</td><td>Hosting</td><td>London, UK region (company in the USA)</td></tr>
+<tr><td>Slack Technologies or Discord Inc. (only if the controller turns on alerts)</td><td>Deadline alerts without
+customer details</td><td>USA</td></tr>
+</table>
+<p class="muted">Stripe is not a sub-processor: it is the controller's own payment provider, under the controller's
+agreement with Stripe.</p>
+</main>
+<footer><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="dpa.html">Data processing agreement</a>
+<span>© [[BUSINESS LEGAL NAME]]. Dispute Desk is not affiliated with or endorsed by Stripe.</span></div></footer>
+</body></html>
