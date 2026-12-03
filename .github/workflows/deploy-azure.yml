@@ -1,0 +1,48 @@
+name: deploy-azure
+# Deploys to Azure App Service after the tests pass. Does nothing until the repo has:
+#   secret   AZURE_WEBAPP_PUBLISH_PROFILE   (App Service > Overview > Download publish profile)
+#   variable AZURE_WEBAPP_NAME              (the App Service name)
+#   variable AZURE_WEBAPP_URL               (https://... default domain shown on the Overview page)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+concurrency: deploy-azure   # never two deploys at once
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }   # same as the App Service runtime
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: pip-audit -r requirements.txt
+      - run: bandit -q -r app -ll
+
+  deploy:
+    needs: test
+    if: vars.AZURE_WEBAPP_NAME != ''
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package runtime files only (no tests, no .env)
+        run: |
+          test ! -e .env
+          zip -r deploy.zip app scripts requirements.txt startup.sh -x '*/__pycache__/*'
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: deploy.zip
+      - name: Smoke test the live site
+        run: |
+          for i in $(seq 1 40); do
+            body=$(curl -fsS "${{ vars.AZURE_WEBAPP_URL }}/healthz") && echo "$body" && break
+            sleep 15
+          done
+          echo "$body" | grep -q '"ok":true'
+          code=$(curl -s -o /dev/null -w '%{http_code}' "${{ vars.AZURE_WEBAPP_URL }}/")
+          echo "/ -> $code"; test "$code" = 303   # must redirect to login, never show data

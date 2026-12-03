@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block body %}
+{% macro amounts(m) %}{% for cur, amt in m.items() %}{{ amt | money(cur) }}{% if not loop.last %} + {% endif %}{% else %}{{ 0 | money("usd") }}{% endfor %}{% endmacro %}
+{% macro rate(g, show_pct=true) %}{% if g.decided %}{% if show_pct %}{{ g.win_rate | pct }} {% endif %}<small class="muted">({{ g.won }} of {{ g.decided }}{% if g.interval %}; likely range {{ g.interval[0] | pct }}–{{ g.interval[1] | pct }}{% endif %})</small>{% else %}<small class="muted">no decided disputes yet</small>{% endif %}{% endmacro %}
+
+<h2>Results</h2>
+{% if mode == "demo" %}<div class="warn">Demo data. The past disputes are made up, and demo outcomes are whatever you click. Real numbers only come from real disputes.</div>
+{% elif mode == "test" %}<div class="warn">Stripe test mode. Test outcomes are decided by Stripe's test evidence values, not by a bank, so these numbers say nothing about real win rates.</div>{% endif %}
+
+<div class="card">
+  <h3>With Dispute Desk</h3>
+  <div class="stat"><small>Win rate</small><b>{{ s.handled.win_rate | pct }}</b>{{ rate(s.handled, false) }}</div>
+  <div class="stat"><small>Money recovered</small><b>{{ amounts(s.handled.recovered) }}</b></div>
+  <div class="stat"><small>Waiting for the bank</small><b>{{ s.handled.pending }}</b></div>
+  <div class="stat"><small>Accepted (not contested)</small><b>{{ s.accepted.total }}</b></div>
+</div>
+
+<div class="card">
+  <h3>Everything else on the account (baseline)</h3>
+  <p class="muted">Disputes not answered through Dispute Desk: handled by hand, from before you started, or never answered.</p>
+  <div class="stat"><small>Win rate</small><b>{{ s.baseline.win_rate | pct }}</b>{{ rate(s.baseline, false) }}</div>
+  <div class="stat"><small>Money recovered</small><b>{{ amounts(s.baseline.recovered) }}</b></div>
+  <div class="stat"><small>Money lost</small><b>{{ amounts(s.baseline.lost_amount) }}</b></div>
+</div>
+
+<div class="card">
+  <h3>Is the case-strength rating right?</h3>
+  <p class="muted">If the engine is calibrated, "strong" cases should win more often than "weak" ones.</p>
+  <table><tr><th>Strength when submitted</th><th>Win rate</th><th>Waiting</th></tr>
+  {% for k, g in s.by_strength.items() %}<tr><td><span class="pill {{ k }}">{{ k }}</span></td><td>{{ rate(g) }}</td><td>{{ g.pending }}</td></tr>
+  {% else %}<tr><td colspan="3"><small>Nothing submitted yet.</small></td></tr>{% endfor %}</table>
+</div>
+
+<div class="card">
+  <h3>By dispute reason</h3>
+  <table><tr><th>Reason</th><th>Win rate</th><th>Recovered</th><th>Waiting</th></tr>
+  {% for k, g in s.by_reason.items() %}<tr><td>{{ k }}</td><td>{{ rate(g) }}</td><td>{{ amounts(g.recovered) }}</td><td>{{ g.pending }}</td></tr>
+  {% else %}<tr><td colspan="4"><small>Nothing submitted yet.</small></td></tr>{% endfor %}</table>
+</div>
+
+<p class="muted">{% if s.handled.decided < min_n %}Only {{ s.handled.decided }} decided dispute(s) so far. Treat these numbers as a hint until there are at least {{ min_n }}: banks can take two to three months to decide, and a few results swing the percentage a lot. {% endif %}{{ s.total }} disputes counted, {{ s.open_now }} still need a response.</p>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block body %}
+<h2>Open disputes</h2>
+<div class="card"><table>
+<tr><th>Dispute</th><th>Reason</th><th>Amount</th><th>Due</th><th>Case strength</th><th>Suggested action</th><th>Status</th></tr>
+{% for r in rows %}
+<tr>
+  <td><a href="/disputes/{{ r.d.id }}">{{ r.d.id }}</a><br><small>{{ r.email }}</small></td>
+  <td>{{ r.d.reason }}</td>
+  <td>{{ r.d.amount | money(r.d.currency) }}</td>
+  <td>{{ r.due }}</td>
+  {% if r.p %}
+  <td><span class="pill {{ r.p.strength }}">{{ r.p.strength }}</span></td>
+  <td><span class="pill {{ r.p.recommendation }}">{{ r.p.recommendation }}</span></td>
+  {% elif r.error %}<td colspan="2" class="no"><small>Could not build: {{ r.error }}</small></td>
+  {% else %}<td colspan="2"><small>Waiting for the bank</small></td>{% endif %}
+  <td>{{ r.d.status.replace("_"," ") }}</td>
+</tr>{% else %}<tr><td colspan="7"><small>No open disputes.</small></td></tr>{% endfor %}
+</table></div>
+<p class="muted">Nothing is sent to the bank until you review, stage and then confirm submit on the dispute page.</p>
+{% if closed %}<h3>Recently closed</h3>
+<div class="card"><table><tr><th>Dispute</th><th>Reason</th><th>Amount</th><th>Outcome</th></tr>
+{% for d in closed %}<tr><td><a href="/disputes/{{ d.id }}">{{ d.id }}</a></td><td>{{ d.reason }}</td>
+<td>{{ d.amount | money(d.currency) }}</td><td><span class="pill {{ 'contest' if d.status == 'won' else ('accept' if d.status == 'lost' else 'review') }}">{{ d.status.replace("_"," ") }}</span></td></tr>{% endfor %}
+</table></div>{% endif %}
+{% endblock %}

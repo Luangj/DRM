@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dispute Desk</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+  header{background:#1b2433;color:#fff;padding:14px 24px}
+  header a{color:#fff;text-decoration:none;font-weight:600}
+  main{max-width:980px;margin:24px auto;padding:0 16px}
+  .card{background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:16px 20px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse} th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef0f3;vertical-align:top}
+  .pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+  .contest{background:#dff5e6;color:#14672f}.review{background:#fff2d6;color:#7a5200}.accept{background:#fde0e0;color:#8f1d1d}
+  .strong{background:#dff5e6;color:#14672f}.moderate{background:#fff2d6;color:#7a5200}.weak{background:#fde0e0;color:#8f1d1d}
+  textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;padding:8px;border:1px solid #cfd4da;border-radius:6px;box-sizing:border-box}
+  label{font-weight:600;font-size:13px;display:block;margin:12px 0 4px}
+  button{background:#2457d6;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+  button.go{background:#14672f} button:disabled{background:#b8bec7;cursor:not-allowed}
+  .warn{background:#fff8e6;border:1px solid #f0dca0;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:14px}
+  .ok{color:#14672f}.no{color:#a33}
+  a{color:#2457d6} small,.muted{color:#6a737d}
+  nav a{margin-left:18px;font-weight:500} nav form{display:inline;margin-left:18px}
+  nav button{background:none;padding:0;font-weight:500;color:#fff}
+  .banner{padding:6px 24px;font-size:13px;font-weight:600}
+  .banner.demo{background:#e8eefc;color:#1d3f99}.banner.test{background:#fff2d6;color:#7a5200}.banner.live{background:#fde0e0;color:#8f1d1d}
+  .stat{display:inline-block;min-width:150px;margin:0 24px 8px 0}.stat b{display:block;font-size:24px}
+</style></head>
+<body><header><a href="/">Dispute Desk</a> <span class="muted" style="margin-left:12px">{{ merchant }}</span>
+<nav style="display:inline">{% if mode == "demo" or signed_in %}<a href="/">Disputes</a><a href="/results">Results</a>{% endif %}
+{% if signed_in %}<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Sign out</button></form>{% endif %}</nav></header>
+{% if mode == "demo" %}<div class="banner demo">DEMO MODE: made-up data, nothing reaches Stripe.</div>
+{% elif mode == "test" %}<div class="banner test">STRIPE TEST MODE: no real money or banks involved.</div>
+{% elif mode == "live" %}<div class="banner live">LIVE MODE: actions reach real banks.</div>{% endif %}
+<main>{% block body %}{% endblock %}</main></body></html>

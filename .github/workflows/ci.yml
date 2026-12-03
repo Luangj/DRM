@@ -1,0 +1,33 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python-version }}" }
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - name: Known vulnerabilities in dependencies
+        run: pip-audit -r requirements.txt
+      - name: Static security scan
+        run: bandit -q -r app -ll
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t dispute-desk .
+      - name: Container starts and reports healthy
+        run: |
+          docker run -d --name dd -p 8000:8000 dispute-desk
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/healthz && exit 0; sleep 1; done
+          docker logs dd; exit 1
+      - name: Container refuses a live key without ALLOW_LIVE_MODE
+        run: |
+          ! docker run --rm -e STRIPE_API_KEY=sk_live_fake -e DASHBOARD_PASSWORD=xxxxxxxxxxxxxxxx \
+            -e SECRET_KEY=$(python3 -c "print('k'*40)") dispute-desk python -c "import app.main"

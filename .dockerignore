@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+out/
+.git/
+.github/
+.venv/
+__pycache__/
+.pytest_cache/
+.hypothesis/
+*.db
+tests/

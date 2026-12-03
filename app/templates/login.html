@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<form method="post" action="/login" class="card" style="max-width:360px;margin:60px auto">
+  <h3>Sign in</h3>
+  {% if error %}<div class="warn">{{ error }}</div>{% endif %}
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="pw">Password</label>
+  <input id="pw" type="password" name="password" autocomplete="current-password" autofocus style="width:100%;padding:8px;box-sizing:border-box">
+  <p><button>Sign in</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% block body %}
+<p><a href="/">← All disputes</a></p>
+<h2>{{ d.id }} <small>· {{ d.reason }} · {{ d.amount | money(d.currency) }} · {{ d.status.replace("_"," ") }} · due: {{ due }}</small></h2>
+
+{% if response %}<div class="card"><b>You {{ response.action }} this dispute</b> on {{ response.ts | dt }}
+  (case strength then: <span class="pill {{ response.strength }}">{{ response.strength }}</span>).</div>{% endif %}
+
+<div class="card">
+  <p><b>Suggested action:</b> <span class="pill {{ p.recommendation }}">{{ p.recommendation }}</span>
+     &nbsp; <b>Case strength:</b> <span class="pill {{ p.strength }}">{{ p.strength }}</span></p>
+  {% for ok, msg in p.signals %}<div class="{{ 'ok' if ok else 'no' }}">{{ '✓' if ok else '✗' }} {{ msg }}</div>{% endfor %}
+  {% for w in p.warnings %}<div class="warn">⚠ {{ w }}</div>{% endfor %}
+</div>
+
+<div class="card"><h3>Timeline (UTC)</h3><table>
+{% for e in p.timeline %}<tr><td style="white-space:nowrap">{{ e.at.strftime("%Y-%m-%d %H:%M") }}</td>
+<td>{{ e.text }}{% if e.disputed %} <b class="no">— DISPUTED</b>{% elif e.not_disputed %} <small>— not disputed</small>{% endif %}</td>
+<td><small>{{ "Stripe" if e.source == "stripe" else "Merchant logs" }}</small></td></tr>{% endfor %}
+</table></div>
+
+<form method="post" action="/disputes/{{ d.id }}/stage" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h3>Evidence fields <small>(edit anything before staging)</small></h3>
+  {% for k, v in p.evidence.items() %}
+    <label for="ev_{{ k }}">{{ k }}</label>
+    <textarea id="ev_{{ k }}" name="ev_{{ k }}" maxlength="20000" {% if not respondable %}disabled{% endif %}>{{ v }}</textarea>
+  {% endfor %}
+  <h3>Files</h3>
+  {% for field, path in p.files.items() %}
+    <div>{{ field }}: <a href="/files/{{ d.id }}/{{ path | basename }}" target="_blank" rel="noopener">{{ path | basename }}</a></div>
+  {% endfor %}
+  <p><button {% if not respondable %}disabled{% endif %}>{{ "Re-stage evidence" if staged else "Stage evidence (not sent to the bank)" }}</button></p>
+</form>
+
+{% if respondable %}
+<form method="post" action="/disputes/{{ d.id }}/submit" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h3>Submit</h3>
+  <p>Stripe allows <b>one</b> submission per dispute. After this, no edits and no extra files.</p>
+  <label><input type="checkbox" name="confirm" value="yes" {% if not staged %}disabled{% endif %}>
+    I have read every field and the attached PDFs and every statement is true.</label>
+  <p><button class="go" {% if not staged %}disabled{% endif %}>Approve &amp; submit to Stripe</button></p>
+  {% if not staged %}<p><small>Stage the evidence first.</small></p>{% endif %}
+</form>
+
+<form method="post" action="/disputes/{{ d.id }}/accept" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h3>Accept instead</h3>
+  {% if p.recommendation == "accept" %}<p class="no">The data suggests this customer is right. Consider accepting the dispute instead.</p>{% endif %}
+  <p>Accepting closes the dispute as lost: the customer keeps the refund. This cannot be undone.</p>
+  <label><input type="checkbox" name="confirm" value="yes"> I want to accept this dispute and not contest it.</label>
+  <p><button style="background:#8f1d1d">Accept dispute</button></p>
+</form>
+{% elif submitted %}<div class="card"><b>Submitted.</b> The bank is reviewing it. The outcome will appear on the Results page.</div>{% endif %}
+
+{% if mode == "demo" and d.status in ("under_review", "warning_under_review") %}
+<form method="post" action="/demo/disputes/{{ d.id }}/resolve" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h3>Demo only: pretend the bank decided</h3>
+  <button name="outcome" value="won" class="go">Mark won</button> <button name="outcome" value="lost" style="background:#8f1d1d">Mark lost</button>
+</form>{% endif %}
+
+<div class="card"><h3>Audit log</h3>
+{% for a in audit %}<div><small>{{ a.ts | dt }}</small> · <b>{{ a.actor }}</b> · {{ a.action }} <small>{{ a.detail }}</small></div>
+{% else %}<small>Nothing yet.</small>{% endfor %}</div>
+{% endblock %}
