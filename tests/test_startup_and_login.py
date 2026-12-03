@@ -120,3 +120,8 @@ def test_check_config_fails_on_fly_without_a_volume(tmp_path):
     r = subprocess.run([sys.executable, "scripts/check_config.py"], cwd=ROOT, env=e,
                        capture_output=True, text=True, timeout=60)
     assert "Fly volume" not in r.stdout
+
+
+def test_alert_webhook_must_be_https(tmp_path):
+    r = run("import app.main", tmp_path, ALERT_WEBHOOK_URL="http://hooks.example.com/x")
+    assert r.returncode != 0 and "ALERT_WEBHOOK_URL" in r.stderr

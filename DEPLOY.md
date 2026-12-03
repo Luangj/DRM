@@ -25,9 +25,10 @@ deployment needs Stripe Connect, which is not built yet.
    | `STRIPE_WEBHOOK_SECRET` | from step 5 |
    | `ACTIVITY_URL`, `ACTIVITY_SECRET` | the merchant's activity endpoint (see `docs/merchant_endpoint_example.py`) |
 
-   Expose the container **only through the host's HTTPS load balancer**. Login throttling trusts the
-   client IP the proxy reports (`FORWARDED_ALLOW_IPS`, default `*`); if the container is reachable
-   directly, set it to your proxy's address.
+   Expose the container **only through the host's HTTPS load balancer**. Login throttling and the
+   rate limit need the real client IP: on Fly.io and Azure the app finds it by itself. Elsewhere set
+   `CLIENT_IP_HEADER` to the header your proxy overwrites (e.g. `cf-connecting-ip` behind Cloudflare,
+   `x-forwarded-for` if the proxy appends the client IP as the last entry).
 4. Run **one** instance with **one** worker (the Dockerfile already does this). SQLite, the login throttle and
    the page cache live in that one process. Do not scale out.
 5. In Stripe (Developers > Webhooks) add an endpoint `https://<your-host>/webhooks/stripe` with events

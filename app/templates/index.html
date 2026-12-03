@@ -1,4 +1,7 @@
 {% extends "base.html" %}{% block body %}
+{% if soon %}<div class="card alert"><strong>{{ soon|length }} dispute{{ "s" if soon|length != 1 }} due within {{ alert_days|round|int }} days and not submitted:</strong>
+{% for d in soon %}<a href="/disputes/{{ d.id }}">{{ d.id }}</a> ({{ d.evidence_details.due_by | dt }}){{ ", " if not loop.last }}{% endfor %}.
+A missed deadline is an automatic loss.</div>{% endif %}
 <h2>Open disputes</h2>
 <div class="card"><table>
 <tr><th>Dispute</th><th>Reason</th><th>Amount</th><th>Due</th><th>Case strength</th><th>Suggested action</th><th>Status</th></tr>

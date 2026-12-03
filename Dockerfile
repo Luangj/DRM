@@ -1,9 +1,9 @@
 FROM python:3.12-slim
 
-# FORWARDED_ALLOW_IPS: which proxy may set the client IP (used by login throttling). "*" suits hosts
-# where only the platform's load balancer can reach the container (Fly.io, Azure, Render...).
+# Client IP for throttling is read from the platform's own header (app/guard.py). Behind another proxy,
+# set CLIENT_IP_HEADER (e.g. cf-connecting-ip for Cloudflare).
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
-    DATA_DIR=/data FORWARDED_ALLOW_IPS="*"
+    DATA_DIR=/data
 
 WORKDIR /app
 COPY requirements.txt .

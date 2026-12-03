@@ -80,6 +80,13 @@ def log(dispute_id: str, actor: str, action: str, detail: str = "") -> None:
          (int(time.time()), dispute_id, actor, action, detail[:2000]))
 
 
+def prune_login_noise(days: int = 90) -> int:
+    """Failed-login rows older than `days` are deleted; everything else in the audit log is kept forever."""
+    cur = _run("DELETE FROM audit WHERE action IN ('login_failed','login_throttled') AND ts < ?",
+               (int(time.time()) - days * 86400,))
+    return cur.rowcount
+
+
 def audit_for(dispute_id: str) -> list[dict]:
     return _all("SELECT * FROM audit WHERE dispute_id=? ORDER BY id", (dispute_id,))
 

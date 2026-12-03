@@ -100,7 +100,20 @@ banner must be showing.
 3. Create a test dispute (locally: `python scripts/make_test_disputes.py`). Its audit log on the
    deployed site should show `webhook · drafted` without you opening it first.
 
-## 7. Deploy from GitHub (optional)
+## 7. Deadline alarm (recommended)
+
+The app checks every 6 hours for disputes due within 3 days that are not submitted. It always writes a
+`DEADLINE` line to `fly logs` and shows a banner on the dashboard. To get a phone notification as well,
+make a Slack or Discord incoming webhook (Slack: api.slack.com/messaging/webhooks; Discord: channel >
+Edit > Integrations > Webhooks), then set it the hidden way:
+
+```powershell
+$v = Read-Host "ALERT_WEBHOOK_URL" -AsSecureString; "ALERT_WEBHOOK_URL=$([Net.NetworkCredential]::new('', $v).Password)" | fly secrets import -a dd-yourname
+```
+
+Alerts contain the dispute id, amount, reason and deadline, never the customer's name or email.
+
+## 8. Deploy from GitHub (optional)
 
 1. Make a deploy token: `fly tokens create deploy -a dd-yourname`.
 2. On GitHub, open the repo, then Settings > Secrets and variables > Actions:
@@ -110,6 +123,17 @@ banner must be showing.
    the login page (workflow **deploy-fly**).
 
 If you only use Fly, leave the Azure variables unset; the Azure workflow then only runs the tests.
+
+## What can and can't cost money
+
+- **Fixed:** one machine and one 1 GB volume. Fly never adds machines on its own with this config
+  (`min_machines_running = 1`, no autoscaling). Only `fly scale count` or `fly machine clone`, run by you,
+  adds more, so never run them.
+- **Variable:** outbound data. Pages are a few KB, each IP is limited to 240 requests a minute, and
+  oversized requests are cut off, so a stranger hammering the site costs cents, not dollars.
+- **Stripe:** reading disputes is free. Stripe's counter fee is charged only when a person submits
+  evidence, and the app never submits on its own.
+- **Check:** Fly dashboard > Billing once a week for the first month.
 
 ## Day to day
 

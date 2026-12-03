@@ -30,7 +30,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import config  # noqa: F401  (loads .env)
-from . import activity, db, stats as stats_mod
+from . import activity, db, guard, stats as stats_mod
 from .engine import build_packet, money
 from .pdfgen import build_files, write_atomic
 from .stripe_adapter import (FILE_FIELDS, MAX_TEXT_TOTAL, OPEN, RESPONDABLE, TEXT_FIELDS, MockStripe, NotFound,
@@ -67,25 +67,102 @@ stripe = RealStripe(API_KEY) if MODE != "demo" else MockStripe()
 activity_source = activity.from_env()
 
 BACKUP_HOURS = float(os.environ.get("BACKUP_INTERVAL_HOURS") or 24)
+ALERT_DAYS = float(os.environ.get("DEADLINE_ALERT_DAYS") or 3)   # 0 turns the deadline alarm off
+ALERT_CHECK_HOURS = 6
+ALERT_URL = os.environ.get("ALERT_WEBHOOK_URL") or ""
+if ALERT_URL and not ALERT_URL.startswith("https://"):
+    raise RuntimeError("ALERT_WEBHOOK_URL must be an https:// URL (a Slack or Discord incoming webhook).")
 
 
 def _backup_loop(stop: threading.Event) -> None:
     while not stop.wait(BACKUP_HOURS * 3600):
         try:
             log.info("backup written: %s", db.backup().name)
+            db.prune_login_noise()
         except Exception:
             log.exception("backup failed")
+
+
+# ---------- deadline alarm ---------------------------------------------------
+# A missed deadline is an automatic loss, so the app checks on its own every few hours instead of relying
+# on someone opening the dashboard. It only reads from Stripe and never submits anything.
+
+_alerted: dict[str, str] = {}  # dispute id -> UTC date it was last alerted (one alert per dispute per day)
+
+
+def due_soon(disputes: list[dict], now: float | None = None) -> list[dict]:
+    """Disputes that still need an answer, are not submitted, and are due within ALERT_DAYS."""
+    now = now or time.time()
+    out = []
+    for d in disputes:
+        ev = d.get("evidence_details") or {}
+        due = ev.get("due_by") or 0
+        if (d["status"] in RESPONDABLE and due > now and not (ev.get("submission_count") or 0)
+                and due - now <= ALERT_DAYS * 86400):
+            out.append(d)
+    return sorted(out, key=lambda d: d["evidence_details"]["due_by"])
+
+
+def _alert_text(d: dict) -> str:
+    due = datetime.fromtimestamp(d["evidence_details"]["due_by"], tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    staged = "evidence staged, not submitted" if d["evidence_details"].get("has_evidence") else "nothing staged yet"
+    return (f"Dispute Desk ({MODE}): dispute {d['id']} ({money(d.get('amount') or 0, d.get('currency') or 'usd')}, "
+            f"{d.get('reason')}) is due {due}; {staged}. Missing the deadline loses it automatically.")
+
+
+def send_alert(text: str) -> bool:
+    if not ALERT_URL:
+        return False
+    import json
+    import urllib.request
+    req = urllib.request.Request(ALERT_URL, data=json.dumps({"text": text, "content": text}).encode(),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=10):  # nosec B310 - https:// enforced at startup
+            return True
+    except Exception as e:  # noqa: BLE001 - an alert failing must never break the app
+        log.warning("deadline alert could not be sent: %s", type(e).__name__)
+        return False
+
+
+def check_deadlines(now: float | None = None) -> list[str]:
+    """Log (and send, if ALERT_WEBHOOK_URL is set) one alert per due-soon dispute per day."""
+    if ALERT_DAYS <= 0:
+        return []
+    today = datetime.fromtimestamp(now or time.time(), tz=timezone.utc).strftime("%Y-%m-%d")
+    fresh = [d for d in due_soon(stripe.list_disputes(), now) if _alerted.get(d["id"]) != today]
+    for d in fresh:
+        text = _alert_text(d)
+        log.warning("DEADLINE %s", text)
+        send_alert(text)
+        _alerted[d["id"]] = today
+        db.log(d["id"], "alarm", "deadline_alert", f"due within {ALERT_DAYS:g} days, not submitted")
+    return [d["id"] for d in fresh]
+
+
+def _deadline_loop(stop: threading.Event) -> None:
+    delay = 60  # first check a minute after start, then every few hours
+    while not stop.wait(delay):
+        delay = ALERT_CHECK_HOURS * 3600
+        try:
+            check_deadlines()
+        except Exception:
+            log.exception("deadline check failed")
 
 
 @asynccontextmanager
 async def lifespan(_app):
     log.info("Dispute Desk starting: mode=%s data_dir=%s journal=%s azure=%s login=%s webhook=%s activity=%s "
-             "backups_every=%sh", MODE, db.DATA_DIR, db.JOURNAL_MODE, db.ON_AZURE, LOGIN_REQUIRED,
-             bool(os.environ.get("STRIPE_WEBHOOK_SECRET")), type(activity_source).__name__, BACKUP_HOURS or "off")
+             "backups_every=%sh deadline_alarm=%sd alert_webhook=%s client_ip_from=%s", MODE, db.DATA_DIR, db.JOURNAL_MODE, db.ON_AZURE, LOGIN_REQUIRED,
+             bool(os.environ.get("STRIPE_WEBHOOK_SECRET")), type(activity_source).__name__, BACKUP_HOURS or "off",
+             ALERT_DAYS or "off", bool(ALERT_URL), guard.CLIENT_IP_HEADER or "peer")
     db.ping()  # fail fast if the data folder is not writable
+    db.prune_login_noise()
     stop = threading.Event()
     if BACKUP_HOURS > 0:
         threading.Thread(target=_backup_loop, args=(stop,), daemon=True, name="backups").start()
+    if ALERT_DAYS > 0:
+        threading.Thread(target=_deadline_loop, args=(stop,), daemon=True, name="deadlines").start()
     yield
     stop.set()
 
@@ -95,6 +172,8 @@ app = FastAPI(title="Dispute Desk", docs_url=None, redoc_url=None, openapi_url=N
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY or secrets.token_hex(32),
                    session_cookie="dd_session", same_site="strict", https_only=COOKIE_SECURE,
                    max_age=60 * 60 * 12)
+# Outermost: per-IP rate limit and request size cap, before any route code or body parsing runs.
+app.add_middleware(guard.Guard)
 
 templates = Jinja2Templates(directory=str(BASE / "templates"))
 templates.env.filters["basename"] = os.path.basename  # handles \ and / on Windows
@@ -188,24 +267,36 @@ def user(request: Request) -> str:
     raise NeedLogin()
 
 
-FAIL_WINDOW, FAIL_PER_IP, FAIL_GLOBAL = 15 * 60, 5, 50
+# Per IP: 5 wrong passwords per 15 minutes. Globally: 500, which stops a botnet guessing at speed but needs
+# 100 different real IPs to lock the owner out (IPs come from guard.client_ip, so they can't be faked).
+FAIL_WINDOW, FAIL_PER_IP, FAIL_GLOBAL = 15 * 60, 5, 500
 _fails: dict[str, list[float]] = {}
+_fail_times: list[float] = []
 _fails_lock = threading.Lock()
+_last_throttle_log = [0.0]
+
+
+def _prune(now: float) -> None:
+    for k in list(_fails):
+        _fails[k] = [t for t in _fails[k] if now - t < FAIL_WINDOW]
+        if not _fails[k]:
+            del _fails[k]
+    _fail_times[:] = [t for t in _fail_times if now - t < FAIL_WINDOW]
 
 
 def _throttled(ip: str) -> bool:
     now = time.time()
     with _fails_lock:
-        for k in list(_fails):
-            _fails[k] = [t for t in _fails[k] if now - t < FAIL_WINDOW]
-            if not _fails[k]:
-                del _fails[k]
-        return len(_fails.get(ip, [])) >= FAIL_PER_IP or sum(map(len, _fails.values())) >= FAIL_GLOBAL
+        _prune(now)
+        return len(_fails.get(ip, [])) >= FAIL_PER_IP or len(_fail_times) >= FAIL_GLOBAL
 
 
 def _fail(ip: str) -> None:
+    now = time.time()
     with _fails_lock:
-        _fails.setdefault(ip, []).append(time.time())
+        _fail_times.append(now)
+        if ip in _fails or len(_fails) < guard.MAX_TRACKED_IPS:  # memory stays bounded
+            _fails.setdefault(ip, []).append(now)
 
 
 @app.get("/login", response_class=HTMLResponse)
@@ -215,9 +306,12 @@ def login_form(request: Request):
 
 @app.post("/login", dependencies=[Depends(csrf_ok)])
 def login(request: Request, password: str = Form("")):
-    ip = request.client.host if request.client else "?"
+    ip = guard.client_ip(request.headers, request.client.host if request.client else None)
     if _throttled(ip):
-        db.log("-", ip, "login_throttled")
+        # Not written to the database: an attacker could otherwise fill the disk. One log line a minute.
+        if time.time() - _last_throttle_log[0] > 60:
+            _last_throttle_log[0] = time.time()
+            log.warning("login throttled (latest ip %s)", ip)
         return templates.TemplateResponse(request, "login.html", ctx(
             request, error="Too many wrong passwords. Wait 15 minutes."), status_code=429)
     if PASSWORD and hmac.compare_digest(password.encode(), PASSWORD.encode()):
@@ -364,7 +458,7 @@ def index(request: Request, who: str = Depends(user)):
     open_rows.sort(key=lambda r: (r["d"]["status"] not in RESPONDABLE,
                                   (r["d"].get("evidence_details") or {}).get("due_by") or 0))
     return templates.TemplateResponse(request, "index.html", ctx(
-        request, rows=open_rows, closed=closed_rows[:25]))
+        request, rows=open_rows, closed=closed_rows[:25], soon=due_soon(disputes), alert_days=ALERT_DAYS))
 
 
 @app.get("/disputes/{dispute_id}")

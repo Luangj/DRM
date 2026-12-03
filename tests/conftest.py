@@ -10,8 +10,9 @@ _tmp = tempfile.mkdtemp(prefix="dd-test-")
 os.environ["DATA_DIR"] = _tmp
 os.environ.pop("DB_PATH", None)
 for k in ("STRIPE_API_KEY", "DASHBOARD_PASSWORD", "SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "ACTIVITY_URL",
-          "ACTIVITY_SECRET", "ALLOW_LIVE_MODE"):
+          "ACTIVITY_SECRET", "ALLOW_LIVE_MODE", "ALERT_WEBHOOK_URL", "CLIENT_IP_HEADER"):
     os.environ[k] = ""  # empty (not deleted) so config.load_env's setdefault can't refill them from .env
+os.environ["RATE_LIMIT_PER_MINUTE"] = "0"  # the suite makes hundreds of requests a minute; tests turn it on
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -53,6 +54,10 @@ def fresh(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "OUT", tmp_path / "evidence")
     main._cache.clear()
     main._fails.clear()
+    main._fail_times.clear()
+    main._alerted.clear()
     yield backend
     main._cache.clear()
     main._fails.clear()
+    main._fail_times.clear()
+    main._alerted.clear()

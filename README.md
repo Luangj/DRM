@@ -37,6 +37,11 @@ Before trusting a deploy, `python scripts/check_config.py` checks settings, stor
 - Merchant data is schema-checked (types, timezones, IPs) and escaped in pages and PDFs.
 - Stripe errors show a readable page; one broken dispute never hides the others.
 - Webhooks: signature checked, retries deduplicated, test/live mismatch ignored.
+- Abuse limits (tested by attacking a local copy): the client IP comes from the platform's own header so it
+  can't be faked; 240 requests a minute per IP; requests over 2 MB (1 MB for webhooks) are cut off while
+  streaming; failed logins can't fill the disk. Memory stays flat under a 300 MB junk upload.
+- Deadline alarm: every 6 hours it checks for disputes due within 3 days and not submitted, logs them,
+  shows a banner, and (with `ALERT_WEBHOOK_URL`) posts to Slack or Discord. It never submits anything.
 
 ## Test
 
