@@ -25,7 +25,7 @@
   .banner.demo{background:#e8eefc;color:#1d3f99}.banner.test{background:#fff2d6;color:#7a5200}.banner.live{background:#fde0e0;color:#8f1d1d}
   .stat{display:inline-block;min-width:150px;margin:0 24px 8px 0}.stat b{display:block;font-size:24px}
 </style></head>
-<body><header><a href="/" aria-label="Vindex" style="display:inline-flex;vertical-align:middle"><svg viewBox="0 0 268 64" height="22" aria-hidden="true"><g fill="currentColor"><path d="M5 15h11l14.5 32-3.5 9z"/><path d="M47 5h12L36 57l-2.5-9.5z"/></g><path fill="none" stroke="currentColor" stroke-width="4" transform="translate(84 18)" d="M0 0l11 28 11-28M34 0v28M46 28V0l20 28V0M78 0h14l8 8v12l-8 8H78zM130 0h-18v28h18M112 14h14M142 0l22 28M164 0l-22 28"/></svg></a> <span class="muted" style="margin-left:12px">{{ merchant }}</span>
+<body><header><a href="/" aria-label="Vindex" style="display:inline-flex;vertical-align:middle"><svg viewBox="0 0 268 64" height="22" aria-hidden="true"><g fill="currentColor"><path d="M5 15h11l14.5 32-3.5 9z"/><path d="M47 5h12L36 57l-2.5-9.5z"/></g><path fill="none" stroke="currentColor" stroke-width="4" stroke-miterlimit="2.5" transform="translate(84 18)" d="M0 0l11 28 11-28M34 0v28M46 28V0l20 28V0M78 0h14l8 8v12l-8 8H78zM130 0h-18v28h18M112 14h14M142 0l22 28M164 0l-22 28"/></svg></a> <span class="muted" style="margin-left:12px">{{ merchant }}</span>
 <nav style="display:inline">{% if mode == "demo" or signed_in %}<a href="/">Disputes</a><a href="/results">Results</a>{% endif %}
 {% if signed_in %}<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Sign out</button></form>{% endif %}</nav></header>
 {% if mode == "demo" %}<div class="banner demo">DEMO MODE: made-up data, nothing reaches Stripe.</div>

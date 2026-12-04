@@ -15,6 +15,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "site", ROOT / "_site"
 PLACEHOLDER = re.compile(r"\[\[([A-Z ]+?)(?:,[^\]]*)?\]\]")
+LEGAL_PAGES = {"terms.html", "privacy.html", "dpa.html"}
+
+
+def for_mode(text: str, early: bool) -> str:
+    """Keep <!-- early -->...<!-- /early --> blocks only in early-access mode, <!-- full -->...<!-- /full --> only
+    once the business details are in."""
+    drop, keep = ("full", "early") if early else ("early", "full")
+    text = re.sub(rf"<!-- {drop} -->.*?<!-- /{drop} -->", "", text, flags=re.S)
+    return re.sub(rf"<!-- /?{keep} -->", "", text)
 
 
 def details() -> dict[str, str]:
@@ -28,6 +37,7 @@ def details() -> dict[str, str]:
 
 def build() -> list[str]:
     vals = details()
+    early = vals.get("MODE", "").lower().replace("-", " ") == "early access"
     missing = set()
 
     def fill(m):
@@ -44,7 +54,10 @@ def build() -> list[str]:
         if f.name.startswith("_"):  # drafts and option sheets are never published
             continue
         if f.suffix == ".html":
-            (OUT / f.name).write_text(PLACEHOLDER.sub(fill, f.read_text(encoding="utf-8")), encoding="utf-8")
+            if early and f.name in LEGAL_PAGES:  # not published until the business details are filled in
+                continue
+            text = for_mode(f.read_text(encoding="utf-8"), early)
+            (OUT / f.name).write_text(PLACEHOLDER.sub(fill, text), encoding="utf-8")
         elif f.suffix in (".css", ".js", ".svg", ".mp4", ".webm", ".jpg", ".png"):
             shutil.copy(f, OUT / f.name)
     email = vals.get("CONTACT EMAIL", "")

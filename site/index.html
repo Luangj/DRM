@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <!-- Background videos (hero.mp4, owner.mp4, packing.mp4, payment.mp4) are free clips from Pexels (pexels.com/license).
      To change one, replace the file with another MP4 of the same name. -->
-<header><div><a class="logo" href="index.html" aria-label="Vindex home"><svg viewBox="0 0 268 64" aria-hidden="true"><g fill="currentColor"><path d="M5 15h11l14.5 32-3.5 9z"/><path d="M47 5h12L36 57l-2.5-9.5z"/></g><path fill="none" stroke="currentColor" stroke-width="4" transform="translate(84 18)" d="M0 0l11 28 11-28M34 0v28M46 28V0l20 28V0M78 0h14l8 8v12l-8 8H78zM130 0h-18v28h18M112 14h14M142 0l22 28M164 0l-22 28"/></svg></a><nav><a href="index.html#how">How it works</a><a href="index.html#disputes">Disputes</a><a href="index.html#safety">Safety</a><a href="index.html#pricing">Pricing</a></nav><a class="btn" href="mailto:[[CONTACT EMAIL]]?subject=Vindex">Get set up</a></div></header>
+<header><div><a class="logo" href="index.html" aria-label="Vindex home"><svg viewBox="0 0 268 64" aria-hidden="true"><g fill="currentColor"><path d="M5 15h11l14.5 32-3.5 9z"/><path d="M47 5h12L36 57l-2.5-9.5z"/></g><path fill="none" stroke="currentColor" stroke-width="4" stroke-miterlimit="2.5" transform="translate(84 18)" d="M0 0l11 28 11-28M34 0v28M46 28V0l20 28V0M78 0h14l8 8v12l-8 8H78zM130 0h-18v28h18M112 14h14M142 0l22 28M164 0l-22 28"/></svg></a><nav><a href="index.html#how">How it works</a><a href="index.html#disputes">Disputes</a><a href="index.html#safety">Safety</a><a href="index.html#pricing">Pricing</a></nav><a class="btn" href="index.html#contact"><!-- early -->Request early access<!-- /early --><!-- full -->Get set up<!-- /full --></a></div></header>
 
 <div class="hero">
   <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
@@ -17,7 +17,7 @@
       <h1>Claim back what's yours.</h1>
       <p>When a customer disputes a payment, Vindex builds the evidence from your own records to win it back, and
       waits for your approval. Because most chargebacks aren't lost, they're left unanswered.</p>
-      <div class="actions"><a class="btn light lg" href="mailto:[[CONTACT EMAIL]]?subject=Vindex">Get set up</a>
+      <div class="actions"><a class="btn light lg" href="#contact"><!-- early -->Request early access<!-- /early --><!-- full -->Get set up<!-- /full --></a>
       <a class="btn ghost lg" href="#how">How it works</a></div>
     </div>
     <div class="hero-cards">
@@ -103,7 +103,7 @@
       <div><h3>Invent evidence</h3><p>Every statement comes from your records or Stripe's. Gaps are flagged, never filled.</p></div>
       <div><h3>Ask for full access</h3><p>A restricted Stripe key with only the permissions it uses. Revoke it any time.</p></div>
     </div>
-    <a class="btn light lg" href="terms.html">Read our terms</a>
+    <!-- full --><a class="btn light lg" href="terms.html">Read our terms</a><!-- /full -->
   </div>
 </div></section>
 
@@ -113,7 +113,7 @@
   <div class="lineup">
     <div class="label"><div><p>[[PRICE, e.g. 15% of the money you win back. Nothing if a dispute is lost.]]</p>
     <small>Automated dispute services typically charge 20–30% of what they recover.</small></div>
-    <a href="mailto:[[CONTACT EMAIL]]?subject=Vindex">Talk to us →</a></div>
+    <a href="#contact">Talk to us →</a></div>
     <div class="cards">
       <div class="pcard"><div class="art a1">✓</div><h3>Setup included</h3><p>We connect Stripe and your order or usage data.</p></div>
       <div class="pcard"><div class="art a2">01</div><h3>First cases together</h3><p>We run your first disputes with you.</p></div>
@@ -131,14 +131,25 @@
   </div>
 </div></section>
 
+<section id="contact" class="contact"><div class="wrap">
+  <span class="eyebrow"><!-- early -->Early access<!-- /early --><!-- full -->Get set up<!-- /full --></span>
+  <h2><!-- early -->We're taking on our first businesses.<!-- /early --><!-- full -->Let's win your next dispute.<!-- /full --></h2>
+  <p class="soft">Email us with roughly how many Stripe disputes you get a month and what you sell. We'll reply within a day.</p>
+  <div class="mail"><span id="addr">[[CONTACT EMAIL]]</span>
+    <button type="button" class="btn light" id="copy">Copy email</button>
+    <a class="btn" href="https://mail.google.com/mail/?view=cm&amp;to=[[CONTACT EMAIL]]&amp;su=Vindex%20early%20access" target="_blank" rel="noopener">Write in Gmail</a>
+    <a class="btn light" href="mailto:[[CONTACT EMAIL]]?subject=Vindex%20early%20access">Open my email app</a></div>
+</div></section>
+
 <footer><div class="wrap">
-  <div><a class="logo" href="index.html" aria-label="Vindex home"><svg viewBox="0 0 268 64" aria-hidden="true"><g fill="currentColor"><path d="M5 15h11l14.5 32-3.5 9z"/><path d="M47 5h12L36 57l-2.5-9.5z"/></g><path fill="none" stroke="currentColor" stroke-width="4" transform="translate(84 18)" d="M0 0l11 28 11-28M34 0v28M46 28V0l20 28V0M78 0h14l8 8v12l-8 8H78zM130 0h-18v28h18M112 14h14M142 0l22 28M164 0l-22 28"/></svg></a>
+  <div><a class="logo" href="index.html" aria-label="Vindex home"><svg viewBox="0 0 268 64" aria-hidden="true"><g fill="currentColor"><path d="M5 15h11l14.5 32-3.5 9z"/><path d="M47 5h12L36 57l-2.5-9.5z"/></g><path fill="none" stroke="currentColor" stroke-width="4" stroke-miterlimit="2.5" transform="translate(84 18)" d="M0 0l11 28 11-28M34 0v28M46 28V0l20 28V0M78 0h14l8 8v12l-8 8H78zM130 0h-18v28h18M112 14h14M142 0l22 28M164 0l-22 28"/></svg></a>
   <p class="motto">Dispute defence for businesses on Stripe. From the Latin <i>vindex</i>: the one who lays claim.</p></div>
   <div><h4>Product</h4><ul><li><a href="index.html#how">How it works</a></li><li><a href="index.html#disputes">Disputes</a></li><li><a href="index.html#pricing">Pricing</a></li></ul></div>
-  <div><h4>Legal</h4><ul><li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="dpa.html">Data processing agreement</a></li></ul></div>
+  <!-- full --><div><h4>Legal</h4><ul><li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="dpa.html">Data processing agreement</a></li></ul></div><!-- /full -->
   <div><h4>Contact</h4><ul><li><a href="mailto:[[CONTACT EMAIL]]">[[CONTACT EMAIL]]</a></li></ul></div>
-  <div class="base"><span>© [[BUSINESS LEGAL NAME]]</span><span>Vindex is not affiliated with or endorsed by Stripe.</span></div>
+  <div class="base"><span><!-- full -->© [[BUSINESS LEGAL NAME]]<!-- /full --><!-- early -->© Vindex<!-- /early --></span><span>Vindex is not affiliated with or endorsed by Stripe.</span></div>
 </div></footer>
-<script>(function(){var h=document.querySelector("header");if(h.classList.contains("solid"))return;var u=function(){h.classList.toggle("scrolled",scrollY>40)};u();addEventListener("scroll",u,{passive:true})})();
+<script>document.getElementById("copy").onclick=function(){var b=this;navigator.clipboard.writeText(document.getElementById("addr").textContent.trim()).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy email"},2000)})};
+(function(){var h=document.querySelector("header");if(h.classList.contains("solid"))return;var u=function(){h.classList.toggle("scrolled",scrollY>40)};u();addEventListener("scroll",u,{passive:true})})();
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("video").forEach(function(v){v.removeAttribute("autoplay");v.pause()});</script>
 </body></html>

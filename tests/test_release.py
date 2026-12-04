@@ -68,6 +68,9 @@ def _build_site(tmp_path, monkeypatch, values: str):
     src = tmp_path / "site"
     shutil.copytree(ROOT / "site", src)
     text = (src / "details.txt").read_text(encoding="utf-8")
+    # start every test from a blank, full-mode details file, whatever the real one says today
+    text = re.sub(r"(?m)^(BUSINESS LEGAL NAME|BUSINESS ADDRESS|CONTACT EMAIL|EFFECTIVE DATE) =.*$", lambda m: m.group(1) + " =", text)
+    text = re.sub(r"(?m)^MODE =.*$", "MODE = full", text)
     for line in values.strip().splitlines():
         k = line.split("=")[0].strip()
         text = re.sub(rf"(?m)^{re.escape(k)} =.*$", line, text)
@@ -102,3 +105,25 @@ EFFECTIVE DATE = 1 January 2027""")
 def test_bad_email_is_not_ready(tmp_path, monkeypatch):
     missing, _ = _build_site(tmp_path, monkeypatch, "CONTACT EMAIL = not an email")
     assert any("valid email" in m for m in missing)
+
+
+def test_early_access_publishes_only_the_homepage_with_the_email(tmp_path, monkeypatch):
+    missing, out = _build_site(tmp_path, monkeypatch, """
+CONTACT EMAIL = hello@example.com
+MODE = early access""")
+    assert missing == []
+    assert not any((out / p).exists() for p in ("terms.html", "privacy.html", "dpa.html"))
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert "[[" not in home and "<!--" not in home.split("<header", 1)[1]
+    assert "hello@example.com" in home and "Request early access" in home
+    assert "terms.html" not in home and "Get set up</a>" not in home
+
+
+def test_full_mode_hides_early_access_wording(tmp_path, monkeypatch):
+    _, out = _build_site(tmp_path, monkeypatch, """
+BUSINESS LEGAL NAME = Test Trader
+BUSINESS ADDRESS = 1 High Street, London
+CONTACT EMAIL = hello@example.com
+EFFECTIVE DATE = 1 January 2027""")
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert "Request early access" not in home and "terms.html" in home and "Test Trader" in home
