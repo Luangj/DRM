@@ -36,8 +36,8 @@
     honestly when a case isn't worth fighting.</p>
   </div>
   <div class="media">
-    <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-      <source src="owner.mp4" type="video/mp4">
+    <video class="lazy" muted loop playsinline preload="none" aria-hidden="true">
+      <source data-src="owner.mp4" type="video/mp4">
     </video>
   </div>
 </div></section>
@@ -59,8 +59,8 @@
 <section class="big" style="padding-bottom:56px"><div class="wrap">
   <p class="lede">Because every dispute that goes unanswered is lost by default.</p>
   <div class="spotlight">
-    <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-      <source src="packing.mp4" type="video/mp4">
+    <video class="lazy" muted loop playsinline preload="none" aria-hidden="true">
+      <source data-src="packing.mp4" type="video/mp4">
     </video>
     <span class="eyebrow">How it works</span>
     <h3>Every order you send deserves to be paid for.</h3>
@@ -84,8 +84,8 @@
       <div class="news"><div class="thumb t4">04</div><div><h3>"It wasn't what I paid for"</h3><p>Lays out what was advertised, what they received, and your refund policy.</p><div class="meta"><span>Not as described</span><span>With policy evidence</span></div></div></div>
     </div>
     <div class="media">
-      <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-        <source src="payment.mp4" type="video/mp4">
+      <video class="lazy" muted loop playsinline preload="none" aria-hidden="true">
+        <source data-src="payment.mp4" type="video/mp4">
       </video>
       <span class="eyebrow" style="margin-bottom:14px">Honest by design</span>
       <blockquote>If the customer is right, Vindex says so, so you never pay to fight a case you can't win.</blockquote>
@@ -134,11 +134,17 @@
 <section id="contact" class="contact"><div class="wrap">
   <span class="eyebrow"><!-- early -->Early access<!-- /early --><!-- full -->Get set up<!-- /full --></span>
   <h2><!-- early -->We're taking on our first businesses.<!-- /early --><!-- full -->Let's win your next dispute.<!-- /full --></h2>
-  <p class="soft">Email us with roughly how many Stripe disputes you get a month and what you sell. We'll reply within a day.</p>
+  <p class="soft">Click "Write in Gmail" and a short form fills in for you. Answer the questions and we'll reply within a day
+  with whether Vindex is a fit, and what it would have recovered for you.</p>
+  <ul class="ask">
+    <li>Your business and website</li><li>What you sell</li><li>Whether you take payments through Stripe</li>
+    <li>Disputes a month, and the usual amount</li><li>How you handle them today</li>
+  </ul>
+  <p class="fit">Best fit: businesses on Stripe that get a few disputes or more a month.</p>
   <div class="mail"><span id="addr">[[CONTACT EMAIL]]</span>
     <button type="button" class="btn light" id="copy">Copy email</button>
-    <a class="btn" href="https://mail.google.com/mail/?view=cm&amp;to=[[CONTACT EMAIL]]&amp;su=Vindex%20early%20access" target="_blank" rel="noopener">Write in Gmail</a>
-    <a class="btn light" href="mailto:[[CONTACT EMAIL]]?subject=Vindex%20early%20access">Open my email app</a></div>
+    <a class="btn" href="https://mail.google.com/mail/?view=cm&amp;to=[[CONTACT EMAIL]]&amp;su=Vindex%20early%20access&amp;body=Hi%20Vindex%2C%0A%0ABusiness%20name%3A%0AWebsite%3A%0AWhat%20you%20sell%20%28e.g.%20software%2C%20online%20shop%2C%20memberships%2C%20courses%29%3A%0ADo%20you%20take%20payments%20through%20Stripe%3F%20%28yes%20/%20no%29%3A%0ARoughly%20how%20many%20disputes%20or%20chargebacks%20a%20month%3A%0ATypical%20amount%20disputed%20%28%C2%A3%29%3A%0AHow%20you%20handle%20them%20today%20%28ignore%20them%20/%20answer%20them%20by%20hand%20/%20another%20tool%29%3A%0AAnything%20else%20we%20should%20know%3A%0A%0AThanks%2C%0A" target="_blank" rel="noopener">Write in Gmail</a>
+    <a class="btn light" href="mailto:[[CONTACT EMAIL]]?subject=Vindex%20early%20access&amp;body=Hi%20Vindex%2C%0A%0ABusiness%20name%3A%0AWebsite%3A%0AWhat%20you%20sell%20%28e.g.%20software%2C%20online%20shop%2C%20memberships%2C%20courses%29%3A%0ADo%20you%20take%20payments%20through%20Stripe%3F%20%28yes%20/%20no%29%3A%0ARoughly%20how%20many%20disputes%20or%20chargebacks%20a%20month%3A%0ATypical%20amount%20disputed%20%28%C2%A3%29%3A%0AHow%20you%20handle%20them%20today%20%28ignore%20them%20/%20answer%20them%20by%20hand%20/%20another%20tool%29%3A%0AAnything%20else%20we%20should%20know%3A%0A%0AThanks%2C%0A">Open my email app</a></div>
 </div></section>
 
 <footer><div class="wrap">
@@ -149,7 +155,12 @@
   <div><h4>Contact</h4><ul><li><a href="mailto:[[CONTACT EMAIL]]">[[CONTACT EMAIL]]</a></li></ul></div>
   <div class="base"><span><!-- full -->© [[BUSINESS LEGAL NAME]]<!-- /full --><!-- early -->© Vindex<!-- /early --></span><span>Vindex is not affiliated with or endorsed by Stripe.</span></div>
 </div></footer>
-<script>document.getElementById("copy").onclick=function(){var b=this;navigator.clipboard.writeText(document.getElementById("addr").textContent.trim()).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy email"},2000)})};
+<script>(function(){var vs=document.querySelectorAll("video.lazy");var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!("IntersectionObserver" in window)){vs.forEach(start);return}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);start(e.target)}})},{rootMargin:"400px"});
+vs.forEach(function(v){io.observe(v)});
+function start(v){v.querySelectorAll("source[data-src]").forEach(function(x){x.src=x.dataset.src});v.load();if(!still)v.play().catch(function(){})}})();
+document.getElementById("copy").onclick=function(){var b=this;navigator.clipboard.writeText(document.getElementById("addr").textContent.trim()).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy email"},2000)})};
 (function(){var h=document.querySelector("header");if(h.classList.contains("solid"))return;var u=function(){h.classList.toggle("scrolled",scrollY>40)};u();addEventListener("scroll",u,{passive:true})})();
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("video").forEach(function(v){v.removeAttribute("autoplay");v.pause()});</script>
 </body></html>

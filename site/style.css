@@ -140,6 +140,9 @@ section.big{padding:110px 0}
   border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 12px 22px}
 .contact #addr{font:400 24px var(--serif);margin-right:10px}
 .contact button{cursor:pointer}
+.contact .ask{list-style:none;padding:0;margin:0 auto 18px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:760px}
+.contact .ask li{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+.contact .fit{font-size:14px;color:var(--soft);margin:0 auto 26px}
 
 /* footer */
 footer{background:var(--night);color:#cfd8cb;font-size:14px;padding:70px 0 30px}
