@@ -95,7 +95,7 @@ BUSINESS ADDRESS = 1 High Street, London
 CONTACT EMAIL = hello@example.com
 EFFECTIVE DATE = 1 January 2027""")
     assert missing == []
-    for page in ("index.html", "terms.html", "privacy.html", "dpa.html"):
+    for page in ("index.html", "product.html", "apply.html", "terms.html", "privacy.html", "dpa.html"):
         text = (out / page).read_text(encoding="utf-8")
         assert "[[" not in text and "<Trader>" not in text
     assert "Test &lt;Trader&gt;" in (out / "terms.html").read_text(encoding="utf-8")
@@ -134,9 +134,9 @@ def test_waitlist_form_key_is_optional_and_filled_in_when_given(tmp_path, monkey
 CONTACT EMAIL = hello@example.com
 MODE = early access""")
     assert missing == []
-    assert 'data-key=""' in (out / "index.html").read_text(encoding="utf-8")   # falls back to the email app
+    assert 'data-key=""' in (out / "apply.html").read_text(encoding="utf-8")   # falls back to the email app
     missing, out = _build_site(tmp_path / "again", monkeypatch, """
 CONTACT EMAIL = hello@example.com
 FORM KEY = abc-123
 MODE = early access""")
-    assert missing == [] and 'data-key="abc-123"' in (out / "index.html").read_text(encoding="utf-8")
+    assert missing == [] and 'data-key="abc-123"' in (out / "apply.html").read_text(encoding="utf-8")
