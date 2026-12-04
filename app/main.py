@@ -1,4 +1,4 @@
-"""Dispute Desk. Run:  uvicorn app.main:app
+"""Vindex. Run:  uvicorn app.main:app
 
 Config (environment, or a .env file next to this project):
   STRIPE_API_KEY          unset -> demo mode: MockStripe + fixtures, no login unless DASHBOARD_PASSWORD is set
@@ -130,7 +130,7 @@ def due_soon(disputes: list[dict], now: float | None = None) -> list[dict]:
 def _alert_text(d: dict) -> str:
     due = datetime.fromtimestamp(d["evidence_details"]["due_by"], tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     staged = "evidence staged, not submitted" if d["evidence_details"].get("has_evidence") else "nothing staged yet"
-    return (f"Dispute Desk ({MODE}): dispute {d['id']} ({money(d.get('amount') or 0, d.get('currency') or 'usd')}, "
+    return (f"Vindex ({MODE}): dispute {d['id']} ({money(d.get('amount') or 0, d.get('currency') or 'usd')}, "
             f"{d.get('reason')}) is due {due}; {staged}. Missing the deadline loses it automatically.")
 
 
@@ -176,7 +176,7 @@ def _deadline_loop(stop: threading.Event) -> None:
 
 @asynccontextmanager
 async def lifespan(_app):
-    log.info("Dispute Desk starting: mode=%s data_dir=%s journal=%s azure=%s login=%s webhook=%s activity=%s "
+    log.info("Vindex starting: mode=%s data_dir=%s journal=%s azure=%s login=%s webhook=%s activity=%s "
              "backups_every=%sh deadline_alarm=%sd alert_webhook=%s client_ip_from=%s", MODE, db.DATA_DIR, db.JOURNAL_MODE, db.ON_AZURE, LOGIN_REQUIRED,
              bool(os.environ.get("STRIPE_WEBHOOK_SECRET")), type(activity_source).__name__, BACKUP_HOURS or "off",
              ALERT_DAYS or "off", bool(ALERT_URL), guard.CLIENT_IP_HEADER or "peer")
@@ -192,7 +192,7 @@ async def lifespan(_app):
     stop.set()
 
 
-app = FastAPI(title="Dispute Desk", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+app = FastAPI(title="Vindex", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 # No SECRET_KEY only happens in the open demo; a random per-process key means nothing can be forged.
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY or secrets.token_hex(32),
                    session_cookie="dd_session", same_site="strict", https_only=COOKIE_SECURE,

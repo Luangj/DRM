@@ -132,7 +132,7 @@ def build() -> dict:
     now = int(datetime.now(timezone.utc).timestamp())
     for i, dsp in enumerate(a_disputes + b_disputes + c_disputes):
         dsp["evidence_details"]["due_by"] = now + (4 + 3 * i) * 86400
-    # ---- D: older, already-closed disputes handled before Dispute Desk ---
+    # ---- D: older, already-closed disputes handled before Vindex ---
     # DEMO DATA ONLY. Gives the results page a baseline to compare against.
     hist = []
     for i, (reason, status, amount) in enumerate([

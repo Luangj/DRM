@@ -62,7 +62,7 @@ The key you used for the local test run already passed these checks.
 ## 5. Check it
 
 - Monitoring > **Log stream**: after each start you'll see the pre-flight check (`[PASS]`/`[FAIL]` lines)
-  and `Dispute Desk starting: mode=test ... azure=True journal=DELETE`. Fix any `[FAIL]`.
+  and `Vindex starting: mode=test ... azure=True journal=DELETE`. Fix any `[FAIL]`.
 - Open the URL, sign in, open a test dispute. The orange "STRIPE TEST MODE" banner must be showing.
 
 ## 6. Stripe webhook

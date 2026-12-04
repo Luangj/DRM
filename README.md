@@ -1,4 +1,4 @@
-# Dispute Desk
+# Vindex
 
 Stripe dispute evidence builder. Reads a dispute + the merchant's own activity data, drafts Stripe's
 evidence fields and PDFs per reason code, and waits for a person to review, stage and approve before

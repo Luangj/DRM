@@ -85,7 +85,7 @@ fly logs -a dd-yourname
 ```
 
 After each start you'll see the pre-flight check (`[PASS]` / `[FAIL]` lines, including
-`Fly volume mounted at /data`) and `Dispute Desk starting: mode=test ...`. Fix any `[FAIL]`.
+`Fly volume mounted at /data`) and `Vindex starting: mode=test ...`. Fix any `[FAIL]`.
 
 Open `https://dd-yourname.fly.dev`, sign in and open a test dispute. The orange "STRIPE TEST MODE"
 banner must be showing.

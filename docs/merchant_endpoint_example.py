@@ -1,6 +1,6 @@
-"""Add this endpoint to your app so Dispute Desk can read a customer's activity.
+"""Add this endpoint to your app so Vindex can read a customer's activity.
 You return ONLY what is needed as evidence - we never get database access.
-Set ACTIVITY_SECRET to the same value you give Dispute Desk."""
+Set ACTIVITY_SECRET to the same value you give Vindex."""
 import os
 from fastapi import FastAPI, Header, HTTPException
 from app.activity import verify   # or copy sign/verify from app/activity.py

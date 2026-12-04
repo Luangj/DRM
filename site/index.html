@@ -1,40 +1,144 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dispute Desk: answer every Stripe dispute, on time</title><link rel="stylesheet" href="style.css"></head><body>
-<header><div><a href="index.html">Dispute Desk</a><nav style="display:inline"><a href="index.html#how">How it works</a><a href="index.html#pricing">Pricing</a></nav></div></header>
-<main>
-<h1>Answer every Stripe dispute. Win more of them.</h1>
-<p class="lead">Most chargebacks are lost because nobody answered in time. Dispute Desk drafts a complete,
-evidence-backed response for each Stripe dispute, using your own records, and waits for you to approve it.</p>
-<a class="cta" href="mailto:[[CONTACT EMAIL]]?subject=Dispute%20Desk">Get set up</a>
+<title>Vindex: claim back what's yours from Stripe disputes</title>
+<meta name="description" content="Vindex builds the evidence to win Stripe disputes from your own records, then waits for your approval. Nothing is sent without you.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css"></head><body>
+<!-- Background videos (hero.mp4, owner.mp4, packing.mp4, payment.mp4) are free clips from Pexels (pexels.com/license).
+     To change one, replace the file with another MP4 of the same name. -->
+<header><div><a class="logo" href="index.html" aria-label="Vindex home"><svg viewBox="0 0 268 64" aria-hidden="true"><g fill="currentColor"><path d="M5 15h11l14.5 32-3.5 9z"/><path d="M47 5h12L36 57l-2.5-9.5z"/></g><path fill="none" stroke="currentColor" stroke-width="4" transform="translate(84 18)" d="M0 0l11 28 11-28M34 0v28M46 28V0l20 28V0M78 0h14l8 8v12l-8 8H78zM130 0h-18v28h18M112 14h14M142 0l22 28M164 0l-22 28"/></svg></a><nav><a href="index.html#how">How it works</a><a href="index.html#disputes">Disputes</a><a href="index.html#safety">Safety</a><a href="index.html#pricing">Pricing</a></nav><a class="btn" href="mailto:[[CONTACT EMAIL]]?subject=Vindex">Get set up</a></div></header>
 
-<h2 id="how">How it works</h2>
-<div class="grid">
-<div class="card"><h3>1. A dispute arrives</h3>Stripe tells Dispute Desk straight away. The deadline is tracked and
-you are warned days before it, so nothing is lost by default.</div>
-<div class="card"><h3>2. The case is built</h3>Your customer's sign-ups, usage and payments become a timeline, the
-right evidence for the bank's reason code, and the PDFs the bank expects, including Stripe's own receipt.</div>
-<div class="card"><h3>3. You review</h3>Every field is editable. The case is rated strong, moderate or weak, and if the
-customer is right it says so, so you don't pay a counter fee for a case you can't win.</div>
-<div class="card"><h3>4. You approve</h3>Only when you press submit does anything reach the bank. Stripe allows one
-answer per dispute, so that decision stays with you.</div>
+<div class="hero">
+  <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+    <source src="hero.mp4" type="video/mp4">
+  </video>
+  <div class="wrap">
+    <div>
+      <h1>Claim back what's yours.</h1>
+      <p>When a customer disputes a payment, Vindex builds the evidence from your own records to win it back, and
+      waits for your approval. Because most chargebacks aren't lost, they're left unanswered.</p>
+      <div class="actions"><a class="btn light lg" href="mailto:[[CONTACT EMAIL]]?subject=Vindex">Get set up</a>
+      <a class="btn ghost lg" href="#how">How it works</a></div>
+    </div>
+    <div class="hero-cards">
+      <div class="hero-card"><span class="eyebrow">Deadlines</span><b>3 days</b><span>Warning before every response is due.</span></div>
+      <div class="hero-card photo"><span class="eyebrow">Stripe rule</span><b>1 chance</b><span>To answer each dispute, so it's built right first time.</span></div>
+      <div class="hero-card"><span class="eyebrow">Control</span><b>0</b><span>Disputes ever sent without your approval.</span></div>
+    </div>
+  </div>
 </div>
 
-<h2>What it never does</h2>
-<div class="never">It never submits or accepts a dispute without your approval. It never invents evidence: every
-statement comes from your records or Stripe's, and anything missing is flagged instead of filled in.
-It never needs your card data or full Stripe access: a restricted key with only the permissions it uses.</div>
+<section class="big"><div class="wrap intro">
+  <div>
+    <h2>You did the work. Get paid for it.</h2>
+    <p class="soft">You made the sale, delivered the product, and the customer used it. Then they told their bank they didn't.
+    Vindex gathers what they signed up for, used and agreed to, writes it up the way the bank expects, and tells you
+    honestly when a case isn't worth fighting.</p>
+  </div>
+  <div class="media">
+    <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+      <source src="owner.mp4" type="video/mp4">
+    </video>
+  </div>
+</div></section>
 
-<h2>Built for subscription and digital businesses</h2>
-<p>SaaS, apps, memberships and digital products on Stripe, where the usual disputes are "I cancelled",
-"I don't recognise this" and "I never got it", and where your own logs are the proof.</p>
+<section><div class="wrap">
+  <div class="bar-head"><h2>Built to be trusted</h2>
+  <p class="soft">Stripe allows one answer per dispute, so every case is complete before you see it, and nothing leaves
+  without a person pressing the button.</p></div>
+  <div class="year">
+    <h3>Every case includes</h3>
+    <div>A timeline of the customer's sign-up, use and payments</div>
+    <div>Evidence matched to the bank's reason code</div>
+    <div>The PDFs the bank expects to see</div>
+    <div>Stripe's own receipt for the charge</div>
+    <div>An honest strong, moderate or weak rating</div>
+  </div>
+</div></section>
 
-<h2 id="pricing">Pricing</h2>
-<div class="card"><p><b>[[PRICE, e.g. 15% of the money you win back. Nothing if a dispute is lost.]]</b></p>
-<p>Setup included: we connect your Stripe account and your usage data and run your first disputes with you.
-Stripe's own dispute fees are separate and are refunded by Stripe when you win.</p></div>
-<a class="cta" href="mailto:[[CONTACT EMAIL]]?subject=Dispute%20Desk">Talk to us</a>
-</main>
-<footer><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="dpa.html">Data processing agreement</a>
-<span>© [[BUSINESS LEGAL NAME]]. Dispute Desk is not affiliated with or endorsed by Stripe.</span></div></footer>
+<section class="big" style="padding-bottom:56px"><div class="wrap">
+  <p class="lede">Because every dispute that goes unanswered is lost by default.</p>
+  <div class="spotlight">
+    <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+      <source src="packing.mp4" type="video/mp4">
+    </video>
+    <span class="eyebrow">How it works</span>
+    <h3>Every order you send deserves to be paid for.</h3>
+    <a href="#how">See the three steps →</a>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap steps">
+  <div class="step"><div><b>01</b><p>A dispute arrives. The deadline is tracked and you're alerted days before it.</p></div></div>
+  <div class="step"><div><b>02</b><p>The case is built from your records and Stripe's, field by field.</p></div></div>
+  <div class="step"><div><b>03</b><p>You review and approve. Nothing reaches the bank without you.</p></div></div>
+</div></section>
+
+<section id="disputes" class="big" style="padding-top:56px"><div class="wrap">
+  <p class="lede">The disputes it handles</p>
+  <div class="stories">
+    <div class="list">
+      <div class="news"><div class="thumb t1">01</div><div><h3>"I cancelled, but you still charged me"</h3><p>Shows the terms they agreed to, when they could have cancelled, and their use after the charge.</p><div class="meta"><span>Subscription cancelled</span><span>Most common</span></div></div></div>
+      <div class="news"><div class="thumb t2">02</div><div><h3>"I don't recognise this payment"</h3><p>Matches devices, IP addresses and earlier undisputed payments, the proof card networks look for.</p><div class="meta"><span>Fraudulent</span><span>Visa CE 3.0 ready</span></div></div></div>
+      <div class="news"><div class="thumb t3">03</div><div><h3>"I never received it"</h3><p>Uses delivery, access and usage records to show the order arrived and was used.</p><div class="meta"><span>Product not received</span><span>Goods and digital</span></div></div></div>
+      <div class="news"><div class="thumb t4">04</div><div><h3>"It wasn't what I paid for"</h3><p>Lays out what was advertised, what they received, and your refund policy.</p><div class="meta"><span>Not as described</span><span>With policy evidence</span></div></div></div>
+    </div>
+    <div class="media">
+      <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+        <source src="payment.mp4" type="video/mp4">
+      </video>
+      <span class="eyebrow" style="margin-bottom:14px">Honest by design</span>
+      <blockquote>If the customer is right, Vindex says so, so you never pay to fight a case you can't win.</blockquote>
+    </div>
+  </div>
+</div></section>
+
+<section id="safety" style="padding-top:0"><div class="wrap">
+  <div class="panel">
+    <span class="eyebrow">Powerful tools need clear limits</span>
+    <h2>What it will never do</h2>
+    <p>You're trusting Vindex with your Stripe account and your customers' data. These rules are built into the software, not just written in a policy.</p>
+    <div class="promises">
+      <div><h3>Send on its own</h3><p>Nothing is submitted or accepted until a person presses the button.</p></div>
+      <div><h3>Invent evidence</h3><p>Every statement comes from your records or Stripe's. Gaps are flagged, never filled.</p></div>
+      <div><h3>Ask for full access</h3><p>A restricted Stripe key with only the permissions it uses. Revoke it any time.</p></div>
+    </div>
+    <a class="btn light lg" href="terms.html">Read our terms</a>
+  </div>
+</div></section>
+
+<section id="pricing" class="green"><div class="wrap">
+  <span class="eyebrow">Pricing</span>
+  <h2>Set up for you, and paid for by the money you win back</h2>
+  <div class="lineup">
+    <div class="label"><div><p>[[PRICE, e.g. 15% of the money you win back. Nothing if a dispute is lost.]]</p>
+    <small>Automated dispute services typically charge 20–30% of what they recover.</small></div>
+    <a href="mailto:[[CONTACT EMAIL]]?subject=Vindex">Talk to us →</a></div>
+    <div class="cards">
+      <div class="pcard"><div class="art a1">✓</div><h3>Setup included</h3><p>We connect Stripe and your order or usage data.</p></div>
+      <div class="pcard"><div class="art a2">01</div><h3>First cases together</h3><p>We run your first disputes with you.</p></div>
+      <div class="pcard"><div class="art a3">!</div><h3>Deadline alerts</h3><p>Straight to your Slack or Discord.</p></div>
+      <div class="pcard"><div class="art a4">£</div><h3>No contract</h3><p>Leave any time. Your data is deleted.</p></div>
+    </div>
+  </div>
+  <div class="compliance">
+    <span class="eyebrow">Security &amp; privacy</span>
+    <div class="grid">
+      <div class="cell"><span class="ico">KEY</span><div><h3>Restricted access</h3><p>Only the Stripe permissions it needs. Revoke it any time.</p></div></div>
+      <div class="cell"><span class="ico">1:1</span><div><h3>Your own private copy</h3><p>Each client's data is kept apart, never shared.</p></div></div>
+      <div class="cell"><span class="ico">GDPR</span><div><h3>UK GDPR agreement</h3><p>A data processing agreement with every client.</p></div></div>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div><a class="logo" href="index.html" aria-label="Vindex home"><svg viewBox="0 0 268 64" aria-hidden="true"><g fill="currentColor"><path d="M5 15h11l14.5 32-3.5 9z"/><path d="M47 5h12L36 57l-2.5-9.5z"/></g><path fill="none" stroke="currentColor" stroke-width="4" transform="translate(84 18)" d="M0 0l11 28 11-28M34 0v28M46 28V0l20 28V0M78 0h14l8 8v12l-8 8H78zM130 0h-18v28h18M112 14h14M142 0l22 28M164 0l-22 28"/></svg></a>
+  <p class="motto">Dispute defence for businesses on Stripe. From the Latin <i>vindex</i>: the one who lays claim.</p></div>
+  <div><h4>Product</h4><ul><li><a href="index.html#how">How it works</a></li><li><a href="index.html#disputes">Disputes</a></li><li><a href="index.html#pricing">Pricing</a></li></ul></div>
+  <div><h4>Legal</h4><ul><li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="dpa.html">Data processing agreement</a></li></ul></div>
+  <div><h4>Contact</h4><ul><li><a href="mailto:[[CONTACT EMAIL]]">[[CONTACT EMAIL]]</a></li></ul></div>
+  <div class="base"><span>© [[BUSINESS LEGAL NAME]]</span><span>Vindex is not affiliated with or endorsed by Stripe.</span></div>
+</div></footer>
+<script>(function(){var h=document.querySelector("header");if(h.classList.contains("solid"))return;var u=function(){h.classList.toggle("scrolled",scrollY>40)};u();addEventListener("scroll",u,{passive:true})})();
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("video").forEach(function(v){v.removeAttribute("autoplay");v.pause()});</script>
 </body></html>

@@ -245,5 +245,5 @@ def test_lifespan_starts_and_logs(fresh, caplog):
     caplog.set_level(logging.INFO, logger="dispute_desk")
     with TestClient(main.app) as c:
         assert c.get("/healthz").status_code == 200
-    assert any("Dispute Desk starting: mode=demo" in r.message for r in caplog.records)
+    assert any("Vindex starting: mode=demo" in r.message for r in caplog.records)
     assert not any(k in r.message for r in caplog.records for k in ("sk_", "rk_", "whsec_"))

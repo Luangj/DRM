@@ -41,9 +41,11 @@ def build() -> list[str]:
         shutil.rmtree(OUT)
     OUT.mkdir()
     for f in SRC.iterdir():
+        if f.name.startswith("_"):  # drafts and option sheets are never published
+            continue
         if f.suffix == ".html":
             (OUT / f.name).write_text(PLACEHOLDER.sub(fill, f.read_text(encoding="utf-8")), encoding="utf-8")
-        elif f.suffix == ".css":
+        elif f.suffix in (".css", ".js", ".svg", ".mp4", ".webm", ".jpg", ".png"):
             shutil.copy(f, OUT / f.name)
     email = vals.get("CONTACT EMAIL", "")
     if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):

@@ -42,7 +42,7 @@ TERMS = {
 
 def charge_for_subscription(cust_id: str, pm_id: str):
     price = stripe.Price.create(unit_amount=3900, currency="usd", recurring={"interval": "month"},
-                                product_data={"name": "Dispute Desk test plan"}, metadata=TAG)
+                                product_data={"name": "Vindex test plan"}, metadata=TAG)
     stripe.Subscription.create(customer=cust_id, items=[{"price": price.id}], default_payment_method=pm_id,
                                metadata=TAG)
     for _ in range(20):

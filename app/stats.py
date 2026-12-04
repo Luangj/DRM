@@ -1,6 +1,6 @@
-"""How well is Dispute Desk doing?
+"""How well is Vindex doing?
 
-Compares disputes we responded to (submitted evidence through Dispute Desk) against every other dispute
+Compares disputes we responded to (submitted evidence through Vindex) against every other dispute
 on the account (the baseline: handled by hand or not answered at all). Also checks whether the engine's
 "strong / moderate / weak" rating predicts real outcomes.
 

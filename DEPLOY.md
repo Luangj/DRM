@@ -1,4 +1,4 @@
-# Deploying Dispute Desk
+# Deploying Vindex
 
 One deployment serves **one merchant** (one Stripe account). Serving several merchants from one
 deployment needs Stripe Connect, which is not built yet.
