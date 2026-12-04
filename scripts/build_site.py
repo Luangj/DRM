@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "site", ROOT / "_site"
 PLACEHOLDER = re.compile(r"\[\[([A-Z ]+?)(?:,[^\]]*)?\]\]")
 LEGAL_PAGES = {"terms.html", "privacy.html", "dpa.html"}
+OPTIONAL = {"FORM KEY"}  # may be left blank; the page has a fallback
 
 
 def for_mode(text: str, early: bool) -> str:
@@ -43,6 +44,8 @@ def build() -> list[str]:
     def fill(m):
         key = m.group(1).strip()
         if not vals.get(key):
+            if key in OPTIONAL:
+                return ""
             missing.add(key)
             return m.group(0)
         return html.escape(vals[key])

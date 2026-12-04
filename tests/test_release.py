@@ -69,7 +69,7 @@ def _build_site(tmp_path, monkeypatch, values: str):
     shutil.copytree(ROOT / "site", src)
     text = (src / "details.txt").read_text(encoding="utf-8")
     # start every test from a blank, full-mode details file, whatever the real one says today
-    text = re.sub(r"(?m)^(BUSINESS LEGAL NAME|BUSINESS ADDRESS|CONTACT EMAIL|EFFECTIVE DATE) =.*$", lambda m: m.group(1) + " =", text)
+    text = re.sub(r"(?m)^(BUSINESS LEGAL NAME|BUSINESS ADDRESS|CONTACT EMAIL|EFFECTIVE DATE|FORM KEY) =.*$", lambda m: m.group(1) + " =", text)
     text = re.sub(r"(?m)^MODE =.*$", "MODE = full", text)
     for line in values.strip().splitlines():
         k = line.split("=")[0].strip()
@@ -115,7 +115,7 @@ MODE = early access""")
     assert not any((out / p).exists() for p in ("terms.html", "privacy.html", "dpa.html"))
     home = (out / "index.html").read_text(encoding="utf-8")
     assert "[[" not in home and "<!--" not in home.split("<header", 1)[1]
-    assert "hello@example.com" in home and "Request early access" in home
+    assert "hello@example.com" in home and "Join the waitlist" in home
     assert "terms.html" not in home and "Get set up</a>" not in home
 
 
@@ -126,4 +126,17 @@ BUSINESS ADDRESS = 1 High Street, London
 CONTACT EMAIL = hello@example.com
 EFFECTIVE DATE = 1 January 2027""")
     home = (out / "index.html").read_text(encoding="utf-8")
-    assert "Request early access" not in home and "terms.html" in home and "Test Trader" in home
+    assert "Join the waitlist" not in home and "terms.html" in home and "Test Trader" in home
+
+
+def test_waitlist_form_key_is_optional_and_filled_in_when_given(tmp_path, monkeypatch):
+    missing, out = _build_site(tmp_path, monkeypatch, """
+CONTACT EMAIL = hello@example.com
+MODE = early access""")
+    assert missing == []
+    assert 'data-key=""' in (out / "index.html").read_text(encoding="utf-8")   # falls back to the email app
+    missing, out = _build_site(tmp_path / "again", monkeypatch, """
+CONTACT EMAIL = hello@example.com
+FORM KEY = abc-123
+MODE = early access""")
+    assert missing == [] and 'data-key="abc-123"' in (out / "index.html").read_text(encoding="utf-8")
